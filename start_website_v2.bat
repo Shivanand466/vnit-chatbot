@@ -1,9 +1,8 @@
 @echo off
 REM Double-click this file to start the VNIT website demo with chatbot version 2
-REM (agent v2) in the corner of every page. It runs from the vnit-chatbot-v2 folder
-REM on port 8001, next to version 1 on port 8000.
-REM The website's widget with streaming comes from vnit-website's branch agent-v2;
-REM on its master branch the old widget is shown, which still works with version 2.
+REM (agent v2) in the corner of every page, on port 8001, so it can run next to
+REM start_website.bat (port 8000). The site comes from the vnit-website folder
+REM next to this one.
 REM Keep this black window open while using the chatbot; close it to stop.
 
 cd /d "%~dp0"

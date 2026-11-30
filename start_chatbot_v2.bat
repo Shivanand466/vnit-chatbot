@@ -1,7 +1,7 @@
 @echo off
 REM Double-click this file to start the VNIT chatbot, version 2 (agent v2).
-REM It runs from the vnit-chatbot-v2 folder on port 8001, so it can run at the
-REM same time as version 1 (start_chatbot.bat in vnit-chatbot, port 8000).
+REM It runs on port 8001, so it can run at the same time as start_chatbot.bat
+REM (port 8000). Both start version 2; set AGENT_V2=off for version 1's answers.
 REM Keep this black window open while using the chatbot; close it to stop.
 
 cd /d "%~dp0"

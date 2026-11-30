@@ -50,7 +50,7 @@ Most answers take a few seconds. A question where the chatbot decides it needs t
 
 Since 24 Nov, version 2 is the main version: `start_chatbot.bat` (port 8000) starts it too. The steps below use its own launcher on port 8001.
 
-1. Open the folder `VNIT-Website-Chatbot\vnit-chatbot` (or `vnit-chatbot-v2`: same code).
+1. Open the folder `VNIT-Website-Chatbot\vnit-chatbot`.
 2. **Double-click `start_chatbot_v2.bat`.** A black window opens (leave it open); after about 30 seconds the chat page opens at `http://127.0.0.1:8001/`.
 3. For the website demo with version 2 in the corner of every page, double-click **`start_website_v2.bat`** instead (opens `http://127.0.0.1:8001/site/`).
 
@@ -76,7 +76,7 @@ What is different on the page:
 
 **To see the page without spending any allowance at all** (for example to rehearse), start it with a pretend AI that answers by quoting the documents:
 ```
-cd vnit-chatbot-v2
+cd vnit-chatbot
 set AGENT_FAKE_LLM=on
 %USERPROFILE%\anaconda3\python.exe -m uvicorn api.main:app --port 8001
 ```
