@@ -8,11 +8,11 @@ Final-year project by Avinav, Nikhil, Shivanand and Vaibhav.
 
 ## How to run
 
-1. **On this laptop:** double-click `vnit-chatbot\start_website.bat`.
+1. **On this laptop:** double-click `vnit-chatbot\start_website.bat`. It starts the chatbot (version 2, the `main` branch) and opens the site.
    - Keep the black window open.
    - After about 30 seconds the site opens at `http://127.0.0.1:8000/site/`.
    - The orange chat button is in the bottom-right corner of every page.
-   - The old chat page is still at `http://127.0.0.1:8000/`.
+   - The chatbot's own chat page is at `http://127.0.0.1:8000/`.
 2. **On a phone, or for examiners:** double-click `vnit-chatbot\start_public_link.bat`, then add `/site/` to the end of the `.trycloudflare.com` link it prints.
 3. **To rebuild after changing anything** (in Git Bash):
    ```
@@ -68,15 +68,19 @@ The crawler skips pages it already saved. To fetch everything fresh, move `crawl
 
 ## How the chat widget finds its server
 
-`assets/js/vnit-assistant.js` sends questions to the first of these that applies:
+`assets/js/vnit-assistant.js` picks its server from the first of these that applies:
 1. `window.VNIT_ASSISTANT_API`, if a page sets it;
-2. the same server's `/ask`, when the site is served under `/site/` (by `start_website.bat` or the public link), so no extra setup is needed;
-3. `http://127.0.0.1:8000/ask` otherwise (for example, `dist/index.html` opened from the folder).
+2. the same server, when the site is served under `/site/` (by `start_website.bat` or the public link), so no extra setup is needed;
+3. `http://127.0.0.1:8000` otherwise (for example, `dist/index.html` opened from the folder).
+
+On that server it asks `/ask/stream` first, which sends the answer as it is written. If the server has no `/ask/stream` (an older chatbot), it asks `/ask` and shows the whole answer at once.
 
 If no server answers, it says: "The VNIT Assistant isn't running. Start it with start_website.bat."
 
 The widget does everything the chatbot's own chat page does:
-- follow-up questions, with "Understood as";
+- the answer written word by word, with the steps it is taking shown live ("Searching VNIT's documents…"), and a **Stop** button;
+- **Copy** and **Regenerate** under each answer, suggested next questions, and tables;
+- follow-up questions: it sends the last few questions and answers, so "how do I pay it?" works, with "Understood as";
 - clarifying buttons that remember your choice, and "Clear my details";
 - numbered sources and "How I found this";
 - the ✓/⚠ figure check and 👍/👎 feedback.
