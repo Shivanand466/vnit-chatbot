@@ -10,6 +10,7 @@ index, so they also confirm the index loads.
     python -m pytest test_agentic.py   # same tests under pytest, if installed
 """
 import json
+import os
 import sys
 
 import planner
@@ -952,11 +953,18 @@ def test_table_rows_only_for_fees_calendar_and_placement():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    # The answer memory would replay earlier answers between tests and write to the real
+    # memory file; the memory's own tests switch it on with a temporary file.
+    os.environ["ANSWER_CACHE"] = "off"
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
-    # Agent v2's tests (Runbook 11) run here too, unless only v1's are wanted.
+    # Agent v2's tests (Runbook 11) and the answer memory's (Runbook 12) run here too,
+    # unless only v1's are wanted.
     if "--v1-only" not in sys.argv:
         import test_agent_v2
+        import test_answer_cache
         tests += [(f"v2.{n}", f) for n, f in sorted(vars(test_agent_v2).items())
+                  if n.startswith("test_") and callable(f)]
+        tests += [(f"memory.{n}", f) for n, f in sorted(vars(test_answer_cache).items())
                   if n.startswith("test_") and callable(f)]
     failed = 0
     for name, fn in tests:

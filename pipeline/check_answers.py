@@ -27,12 +27,17 @@ under Groq's free-tier tokens-per-minute limit.
 """
 import argparse
 import json
+import os
 import re
 import sys
 import time
 from pathlib import Path
 
 import respond
+
+# Every measured answer must be a real, fresh answer: the answer memory
+# (answer_cache.py) would replay an earlier one, so it is off for every run.
+os.environ["ANSWER_CACHE"] = "off"
 
 # Widened 2026-10-30: the agent's refusals read "none of the provided documents
 # contain ..." and "I couldn't find ...", which the narrower pattern marked as

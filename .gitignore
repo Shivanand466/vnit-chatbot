@@ -33,3 +33,7 @@ data/cache/
 
 # Screenshots from tools/shot.sh (looked at during the run, described in REPORT11.md)
 checks/
+
+# The answer memory (pipeline/answer_cache.py): real students' questions and answers, built up as the
+# chatbot is used; the pretend AI keeps its own file
+data/processed/answer_cache*.sqlite

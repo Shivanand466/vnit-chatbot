@@ -34,6 +34,7 @@ from pathlib import Path
 
 import agent
 import agent_loop
+import answer_cache
 import followup
 import generate
 import grader
@@ -121,7 +122,7 @@ V1_HISTORY = 3
 
 
 def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
-           profile: dict = None, turns=None, emit=None, cancel=None) -> dict:
+           profile: dict = None, turns=None, emit=None, cancel=None, fresh: bool = False) -> dict:
     """Answer one message. Returns answer, sources, mode, trace, and how it was handled.
 
     `mode` says which path ran: "agent (model)" for the planner, "llm (model)"
@@ -144,6 +145,10 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
     (router.task), answers a general concept question briefly and labelled,
     and adds `suggestions`. `emit(event, data)` receives the steps and the
     answer as they happen (api /ask/stream); `cancel` stops the work.
+
+    A question answered before may be answered again from memory
+    (answer_cache.py), only while every check says the saved answer is still
+    current; `fresh=True` ("Ask again fresh") skips the memory.
     """
     use_agent = agent_enabled() if use_agent is None else use_agent
     asked = (question or "").strip()
@@ -175,6 +180,10 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
                           f"{language.NAMES[lang].split(' (')[0]}."})
 
     searched, rewrite_note = followup.resolve(to_search, history or [], turns=remembered or None)
+    # Only the AI's rewrite of a follow-up can differ between two askings; the code's own
+    # rewrite (the fast path) and the plain glue are the same every time.
+    ai_rewrite = (rewrite_note == "rewritten" and bool(history)
+                  and not followup._swap_rewrite(to_search, history[-1]))
     kind = router.route(searched)
     task = router.task(searched) if v2 else None
 
@@ -221,7 +230,23 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
         }, task, lang)
 
     _check_cancel(cancel)
+    repeated = bool(history) and history[-1].strip() == asked
+    memory_key, saved = None, None
+    # A clarifying reply is never saved and the key carries the student's details, so a
+    # question asked again right after one can only meet an answer for those same details.
+    if answer_cache.enabled() and not fresh and not ai_rewrite:
+        memory_key = answer_cache.make_key(searched, slots.extract(searched), lang)
+        saved, stale = answer_cache.candidate(memory_key)
+        if stale:
+            trace.append({"step": "memory", "text": f"Saved answer not reused: {stale}."})
+    if saved and answer_cache.corpus_unchanged(saved):
+        return _from_memory(answer_cache.reuse(saved), emit)
     report = agent.answer(searched, k=k)
+    if saved:
+        stale = answer_cache.still_current(saved, report)
+        if stale is None:
+            return _from_memory(answer_cache.reuse(saved), emit)
+        trace.append({"step": "memory", "text": f"Saved answer not reused: {stale}."})
     sub_questions = [sq["sub_question"] for sq in report["sub_questions"]]
     search_note = {"step": "search", "text": "Searched VNIT's pages and documents"
                    + (f" in {len(sub_questions)} parts" if len(sub_questions) > 1 else "") + "."}
@@ -229,7 +254,6 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
     # Ask which group the student means when the answer depends on it. Once
     # per question: asked again straight after (the student ignored the
     # choices and typed it again), it is answered as it stands.
-    repeated = bool(history) and history[-1].strip() == asked
     if clarify_enabled() and not repeated:
         passages = [r for r, _ in generate.select_passages(report)][:CLARIFY_PASSAGES]
         clarify = slots.needs_clarification(searched, topic, passages, profile)
@@ -277,7 +301,7 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
             steps = result["trace"]
             if grade_note:
                 steps = steps[:1] + [grade_note] + steps[1:]  # right after the first search
-            return _finish(hand_off({
+            return _remember(memory_key, topic, report, _finish(hand_off({
                 "question": asked,
                 "understood_as": searched if rewrite_note else None,
                 "answer": result["answer"],
@@ -289,7 +313,7 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
                 "trace": trace + steps,
                 "verification": result["verification"],
                 "usage": result["usage"],
-            }), task, lang)
+            }), task, lang))
         except agent_loop.Cancelled:
             raise
         except Exception as e:
@@ -310,7 +334,7 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
     if composed["mode"].startswith("llm"):
         check = verifier.verify(composed["answer"], shown, searched)
         trace.append({"step": "verify", "text": verifier.summary(check), "verdict": check["verdict"]})
-    return _finish(hand_off({
+    return _remember(memory_key, topic, report, _finish(hand_off({
         "question": asked,
         "understood_as": searched if rewrite_note else None,
         "answer": composed["answer"],
@@ -321,7 +345,23 @@ def answer(question: str, history=None, k: int = 7, use_agent: bool = None,
         "sub_questions": sub_questions,
         "trace": trace,
         "verification": check,
-    }), task, lang)
+    }), task, lang))
+
+
+def _remember(key, topic, report, reply: dict) -> dict:
+    """Save a final answer to the memory when its rules allow (answer_cache.why_not_storable)."""
+    if key:
+        answer_cache.store(key, reply, topic, report)
+    return reply
+
+
+def _from_memory(reply: dict, emit) -> dict:
+    """A remembered answer: on the stream, its steps, then the whole answer at once (done follows)."""
+    if emit:
+        for step in reply["trace"]:
+            emit("step", step)
+        emit("token", reply["answer"])
+    return reply
 
 
 def _check_cancel(cancel):

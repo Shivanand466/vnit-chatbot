@@ -788,6 +788,7 @@ def test_suggestions_follow_the_topic():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    os.environ["ANSWER_CACHE"] = "off"   # no answer memory between tests (see test_answer_cache.py)
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0
     for name, fn in tests:

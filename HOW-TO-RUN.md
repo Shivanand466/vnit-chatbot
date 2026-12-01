@@ -84,6 +84,18 @@ Its answers are labelled `agent v2 (fake-llm)` and are only for showing the inte
 
 `AGENT_V2=off` makes version 2 behave exactly like version 1.
 
+### The answer memory
+
+When a question has been answered once, the same question is answered again instantly from memory, with an **"Answered from memory · checked still current"** badge and an **"Ask again fresh"** button. It reuses a saved answer only if the documents it used are unchanged, a quick search finds no newer document on the topic, and the answer is recent (3 days for fees and dates, 30 days otherwise). It only works when an AI is set up (a Groq key, or the pretend AI), and `check_answers.py` never uses it. In Git Bash, from the `pipeline` folder:
+
+| Command | What it does |
+|---|---|
+| `~/anaconda3/python.exe answer_cache.py --stats` | Shows how many answers are saved, how often they were reused, and why old ones stopped being used. |
+| `~/anaconda3/python.exe answer_cache.py --clear` | Forgets every saved answer. |
+| `~/anaconda3/python.exe answer_cache.py --clear-topic fees` | Forgets the saved answers on one topic (fees, hostel, calendar, scholarship, admission, placement, people, ...). |
+
+If VNIT publishes an important new notice, the memory notices it by itself; `--clear` is only a backstop. `ANSWER_CACHE=off` switches the memory off.
+
 ## 2b. Showing it on a phone (optional)
 
 Double-click **`start_public_link.bat`** instead. It starts the chatbot and prints a temporary web address ending in `.trycloudflare.com` that anyone can open, including on a phone. Keep both windows open; close them to take it offline. You get a new address each time, so start it shortly before the demo.

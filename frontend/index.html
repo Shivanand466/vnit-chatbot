@@ -133,6 +133,7 @@
   .sources a b { color: var(--accent); font-weight: 650; margin-right: 4px; }
   .check { border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); }
   .check.ok { color: var(--ok); border-color: var(--ok); }
+  .memory-badge { border-radius: 999px; padding: 1px 8px; border: 1px solid #2f6db3; color: #2f6db3; }
   .check.warn { color: var(--warn); border-color: var(--warn); }
   details.steps { margin-top: 8px; font-size: .8rem; color: var(--ink-soft); }
   details.steps summary { cursor: pointer; color: var(--ink-faint); width: fit-content; }
@@ -428,7 +429,7 @@ function toolButton(label, title, onClick) {
 const KIND = { understand: 'understood', route: 'decided', search: 'searched', plan: 'planned',
                tool: 'acted', reflect: 'noticed', compact: 'tidied', stop: 'stopped',
                answer: 'answered', verify: 'checked', revise: 'revised', fallback: 'fallback',
-               grade: 'graded', clarify: 'asked back', handoff: 'handed off' };
+               grade: 'graded', clarify: 'asked back', handoff: 'handed off', memory: 'remembered' };
 
 function fillAnswer(msg, data, ctx) {
   msg.innerHTML = '';
@@ -528,6 +529,10 @@ function fillAnswer(msg, data, ctx) {
     }));
   }
   tools.appendChild(toolButton('Regenerate', 'Ask the same question again', () => regenerate(msg)));
+  if (data.memory) {
+    tools.appendChild(toolButton('Ask again fresh', 'Search the documents and write the answer again, '
+                                 + 'without the saved answer', () => regenerate(msg, true)));
+  }
   const real = !String(data.mode).startsWith('direct') && !['clarify', 'error', 'stopped'].includes(data.mode);
   if (real) {
     const status = document.createElement('span');
@@ -543,6 +548,14 @@ function fillAnswer(msg, data, ctx) {
   const mode = document.createElement('span');
   mode.textContent = data.mode;
   meta.appendChild(mode);
+  if (data.memory) {
+    const remembered = document.createElement('span');
+    remembered.className = 'memory-badge';
+    remembered.textContent = 'Answered from memory · checked still current';
+    remembered.title = `Answered on ${String(data.memory.answered_at).slice(0, 10)}. The documents it used are `
+      + 'unchanged and no newer document on this topic has appeared since.';
+    meta.appendChild(remembered);
+  }
   const v = data.verification;
   if (v && (v.verdict === 'verified' || v.verdict === 'unsupported')) {
     const badge = document.createElement('span');
@@ -596,7 +609,8 @@ function refreshControls() {
   last.appendChild(tools);
 }
 
-function regenerate(botMsg) {
+// `fresh` ("Ask again fresh") asks the server not to use its answer memory.
+function regenerate(botMsg, fresh) {
   if (busy) return;
   const mine = botMsg.previousElementSibling;
   const question = botMsg.data ? botMsg.data.question : (mine && mine.asked);
@@ -604,9 +618,9 @@ function regenerate(botMsg) {
   if (botMsg === chat.lastElementChild && mine) {
     turns = turns.slice(0, mine.turnIndex);
     botMsg.remove();
-    send(question, null, mine);
+    send(question, null, mine, fresh);
   } else {
-    send(question, question);
+    send(question, question, null, fresh);
   }
 }
 
@@ -627,16 +641,16 @@ function setBusy(controller) {
   refreshControls();
 }
 
-function requestBody(question) {
+function requestBody(question, fresh) {
   return JSON.stringify({ question, turns: turns.slice(-MAX_TURNS),
-                          history: turns.slice(-3).map(t => t.q), profile });
+                          history: turns.slice(-3).map(t => t.q), profile, fresh: !!fresh });
 }
 
 // Reads Server-Sent Events from /ask/stream: step, token, replace, done, error.
-async function streamAnswer(question, msg, signal) {
+async function streamAnswer(question, msg, signal, fresh) {
   const resp = await fetch(apiUrlInput.value.replace(/\/ask$/, '/ask/stream'), {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: requestBody(question), signal,
+    body: requestBody(question, fresh), signal,
   });
   if (resp.status === 404 || resp.status === 405) return null;   // an older server: use /ask
   if (!resp.ok) {
@@ -675,10 +689,10 @@ async function streamAnswer(question, msg, signal) {
   return text ? { question, answer: text, sources: [], mode: 'stopped' } : null;
 }
 
-async function plainAnswer(question, signal) {
+async function plainAnswer(question, signal, fresh) {
   const resp = await fetch(apiUrlInput.value, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: requestBody(question), signal,
+    body: requestBody(question, fresh), signal,
   });
   if (!resp.ok) {
     let detail = 'HTTP ' + resp.status;
@@ -690,8 +704,8 @@ async function plainAnswer(question, signal) {
 
 // `shown` is what appears as the student's message: the question itself, or
 // the choice they clicked ("B.Tech") when a clarified question is re-asked.
-// `reuse` is the student's message to answer again (Regenerate).
-async function send(question, shown, reuse) {
+// `reuse` is the student's message to answer again (Regenerate); `fresh` skips the answer memory.
+async function send(question, shown, reuse, fresh) {
   if (busy) return;
   const mine = reuse || addMine(shown);
   mine.asked = question;
@@ -702,12 +716,12 @@ async function send(question, shown, reuse) {
   let data = null;
   try {
     try {
-      data = await streamAnswer(question, msg, controller.signal);
+      data = await streamAnswer(question, msg, controller.signal, fresh);
     } catch (err) {
       if (err.name === 'AbortError') throw err;
       data = null;                                   // the stream failed: try the plain endpoint
     }
-    if (!data) data = await plainAnswer(question, controller.signal);
+    if (!data) data = await plainAnswer(question, controller.signal, fresh);
     fillAnswer(msg, data, { corrected: data._corrected });
     if (data.mode !== 'error' && data.mode !== 'clarify') {
       turns.push({ q: data.understood_as || question, a: data.answer });

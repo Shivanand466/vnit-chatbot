@@ -152,6 +152,8 @@ class Question(BaseModel):
     # What the student told the chat page (programme, gender, ...): kept in the
     # page only, sent with each question, and never stored here.
     profile: dict = {}
+    # "Ask again fresh": answer without the answer memory (pipeline/answer_cache.py).
+    fresh: bool = False
 
 
 class Feedback(BaseModel):
@@ -182,7 +184,7 @@ def _accepted(q: Question, request: Request):
     _check_rate_limit(_client_ip(request))
     history = [h.strip()[:MAX_QUESTION_CHARS] for h in q.history if h and h.strip()][-MAX_HISTORY:]
     return question, {"history": history, "profile": slots.clean_profile(q.profile),
-                      "turns": q.turns[-memory.MAX_TURNS:]}
+                      "turns": q.turns[-memory.MAX_TURNS:], "fresh": q.fresh}
 
 
 @app.post("/ask")
