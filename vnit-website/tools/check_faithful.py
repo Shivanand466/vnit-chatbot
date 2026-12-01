@@ -5,9 +5,11 @@ For every built page, takes the visible text of <main>, cut at block elements
 looks for each piece in the original HTML that vnit.ac.in sent for that page
 (crawl/html/, from tools/crawl_site.py). Whitespace is ignored when comparing;
 nothing else may differ. Menu labels and page titles come from the crawl too.
-The home page and the notice list are checked against the chatbot's crawl and
-notices.json, which they are built from. Labels the site adds itself are in
-ALLOWED below.
+The home page is checked against the fresh copy of vnit.ac.in's home page it is
+built from (crawl/html/home-<date>.html.gz, under a "#home-<date>" key in the
+manifest), including the counters' numbers as the official page shows them
+("4,766" for data-to-value="4766"); the notice list against notices.json.
+Labels the site adds itself are in ALLOWED below.
 
 Prints every piece that is not found; the target is zero. Exits with 1 otherwise.
 Fix the build, not this check.
@@ -21,7 +23,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 DIST = HERE / "dist"
-RAW = HERE.parent / "vnit-chatbot" / "data" / "raw"
 CONTENT = HERE / "content"
 CRAWL = HERE / "crawl"
 
@@ -37,6 +38,7 @@ ALLOWED = {
     "Each title opens the document itself on vnit.ac.in or Google Drive.",
     "No notice matches. Try fewer words, or ask the VNIT Assistant.",
     "academics", "admissions", "hostel", "other", "placements", "recruitment", "Undated",
+    "Watch on YouTube",
 }
 PATTERNS = [
     re.compile(r"^Source: https?://\S+ \(fetched \d{4}-\d{2}-\d{2}\)$"),
@@ -128,8 +130,12 @@ def original_text(entry):
     return " ".join(parser.parts)
 
 
-def raw_body(name):
-    return (RAW / name).read_text(encoding="utf-8").partition("\n---\n")[2]
+def home_sources(manifest):
+    """Text of the newest fresh copy of the home page, plus its counters written with thousands commas."""
+    key = max(k for k in manifest if k.startswith("https://vnit.ac.in/#home-"))
+    html = gzip.decompress((CRAWL / "html" / manifest[key]["file"]).read_bytes()).decode("utf-8", "replace")
+    counters = [f"{int(v):,}" for v in re.findall(r'data-to-value="(\d+)"', html)]
+    return [original_text(manifest[key])] + counters
 
 
 def menu_labels(items):
@@ -148,7 +154,7 @@ def main():
     by_path = {p["path"]: p for p in site}
 
     shared = [p["title"] for p in site] + [l for m in menus.values() for l in menu_labels(m)]
-    home_sources = [raw_body(f) for f in ("home.txt", "history.txt", "director.txt")] + [n["title"] for n in notices]
+    home = home_sources(manifest)
 
     total_pieces = total_missing = 0
     for entry in sitemap:
@@ -156,7 +162,7 @@ def main():
         if page:
             sources = [original_text(manifest[page["source_url"]])]
         elif entry["source_path"] == "/":
-            sources = home_sources
+            sources = home
         else:
             sources = [n["title"] for n in notices]
         haystack = "\n".join(squash(s) for s in sources + shared)

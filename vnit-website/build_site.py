@@ -1,9 +1,11 @@
 """Builds the VNIT website (a student project demo): every crawled page of vnit.ac.in.
 
 Reads what tools/extract.py made from the full crawl of vnit.ac.in
-(content/site.json, content/menus.json, content/pages/*.html), plus the
-chatbot's crawl for the home page and the notice list (content/notices.json,
-from tools/notices.py), and writes dist/: one page per vnit.ac.in page, at the
+(content/site.json, content/menus.json, content/pages/*.html), the home page's
+content and pictures from a fresh copy of vnit.ac.in's home page
+(content/home.json and assets/img/home/, from tools/home_content.py and
+tools/home_images.py), and the notice list (content/notices.json, from
+tools/notices.py), and writes dist/: one page per vnit.ac.in page, at the
 same path (vnit.ac.in/engineering/cse/ becomes dist/engineering/cse/index.html),
 with the real site's menus, a news archive, the notice list and the home page.
 Every link inside the site is relative, so dist/ works from the folder, from any
@@ -21,12 +23,11 @@ from string import Template
 from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
-RAW = HERE.parent / "vnit-chatbot" / "data" / "raw"
 CONTENT = HERE / "content"
 TEMPLATES = HERE / "templates"
 DIST = HERE / "dist"
 
-HINDI_NAME = "विश्वेश्वरय्या राष्ट्रीय प्रौद्योगिकी संस्थान"
+HINDI_NAME = "विश्वेश्वरय्या राष्ट्रीय प्रौद्योगिकी संस्थान, नागपुर, भारत"
 NEWS_ARCHIVE = "/news-archive/"
 NOTICES = "/notices/"
 
@@ -48,17 +49,6 @@ def load_json(name):
     return json.loads((CONTENT / name).read_text(encoding="utf-8"))
 
 
-def read_raw(raw_file):
-    """(header dict, body lines) of a file in the chatbot's crawl."""
-    text = (RAW / raw_file).read_text(encoding="utf-8")
-    head, _, body = text.partition("\n---\n")
-    header = {}
-    for line in head.splitlines():
-        key, _, value = line.partition(":")
-        header[key.strip()] = value.strip()
-    return header, body.splitlines()
-
-
 def linkify(text):
     """Escapes text, turning emails and phone numbers into mailto:/tel: links."""
     parts, pos = [], 0
@@ -78,6 +68,48 @@ def linkify(text):
         pos = m.end()
     parts.append(esc(text[pos:]))
     return "".join(parts)
+
+
+def join_pieces(bits):
+    """Text and links of one footer line; two links side by side get a space, as on vnit.ac.in."""
+    out = ""
+    for bit in bits:
+        if out.endswith("</a>") and bit.startswith("<a"):
+            out += " "
+        out += bit
+    return out
+
+
+# Small icons drawn here, in place of the Font Awesome web font vnit.ac.in loads (no web fonts offline).
+ICONS = {
+    "facebook": '<path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7H17l.6-4h-4.1V9c0-.6.3-1 .9-1z"/>',
+    "x": '<path d="M4 4h4.5l4 5.6L17.2 4H20l-6.2 7.3L21 20h-4.5l-4.4-6-5.1 6H4.2l6.6-7.6z"/>',
+    "youtube": ('<path d="M2.5 8.2c.2-1.7 1-2.6 2.6-2.8C7.3 5.1 9.7 5 12 5s4.7.1 6.9.4c1.6.2 2.4 1.1 2.6 2.8'
+                '.2 1.3.3 2.5.3 3.8s-.1 2.5-.3 3.8c-.2 1.7-1 2.6-2.6 2.8-2.2.3-4.6.4-6.9.4s-4.7-.1-6.9-.4'
+                'c-1.6-.2-2.4-1.1-2.6-2.8-.2-1.3-.3-2.5-.3-3.8s.1-2.5.3-3.8zM10 9v6l5.2-3z"/>'),
+    "instagram": ('<path d="M7.5 3h9A4.5 4.5 0 0121 7.5v9a4.5 4.5 0 01-4.5 4.5h-9A4.5 4.5 0 013 16.5v-9'
+                  'A4.5 4.5 0 017.5 3zm0 2A2.5 2.5 0 005 7.5v9A2.5 2.5 0 007.5 19h9a2.5 2.5 0 002.5-2.5v-9'
+                  'A2.5 2.5 0 0016.5 5zM12 8a4 4 0 110 8 4 4 0 010-8zm0 2a2 2 0 100 4 2 2 0 000-4z'
+                  'm4.6-4.1a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2z"/>'),
+    "linkedin": ('<path d="M5 9h3.2v11H5zM6.6 3.5a1.9 1.9 0 110 3.8 1.9 1.9 0 010-3.8zM10.2 9h3.1v1.5'
+                 'c.5-.9 1.7-1.8 3.4-1.8 3.3 0 3.9 2.2 3.9 5V20h-3.2v-5.6c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3'
+                 'V20h-3.1z"/>'),
+    "graduation-cap": ('<path d="M12 4L1 9l11 5 8.5-3.9V16h2V9zM5.5 13.3v3.5c0 1.6 2.9 3.2 6.5 3.2'
+                       's6.5-1.6 6.5-3.2v-3.5L12 16.3z"/>'),
+    "file-alt": '<path d="M6 2h8.5L20 7.5V22H6zm8 1.5V8h4.5zM8.5 11v1.6h9V11zm0 3.4V16h9v-1.6zm0 3.4v1.6h6v-1.6z"/>',
+    "user-edit": ('<path d="M9 4a4 4 0 110 8 4 4 0 010-8zM2 20c0-3.3 3.1-6 7-6 1.3 0 2.5.3 3.5.8L10 20z'
+                  'm11.6.4l.6-3 5.3-5.3 2.4 2.4-5.3 5.3z"/>'),
+    "receipt": ('<path d="M5 2l1.75 1.5L8.5 2l1.75 1.5L12 2l1.75 1.5L15.5 2l1.75 1.5L19 2v20l-1.75-1.5'
+                'L15.5 22l-1.75-1.5L12 22l-1.75-1.5L8.5 22l-1.75-1.5L5 22zm3 5.5V9h8V7.5zm0 4V13h8v-1.5z'
+                'm0 4V17h5v-1.5z"/>'),
+    "calendar-alt": ('<path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zM6 9v11h12V9zm2 2h2v2H8zm3 0h2v2h-2zm3 0h2v2h-2z'
+                     'm-6 3h2v2H8zm3 0h2v2h-2zm3 0h2v2h-2z"/>'),
+    "play": '<path d="M8 5v14l11-7z"/>',
+}
+
+
+def icon(name):
+    return f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONS.get(name, "")}</svg>'
 
 
 def external(url, text, css=""):
@@ -110,10 +142,10 @@ class Site:
         self.pages = load_json("site.json")
         self.menus = load_json("menus.json")
         self.notices = load_json("notices.json")
+        self.home = load_json("home.json")
         self.by_path = {p["path"]: p for p in self.pages}
         self.subsite_titles = {s: self.by_path[s]["title"] for s in self.menus if s in self.by_path}
         self.base = Template((TEMPLATES / "base.html").read_text(encoding="utf-8"))
-        self.has_logo = (HERE / "assets" / "img" / "logo.png").exists()
         self.built = []
         self.footer_cache = None
 
@@ -140,6 +172,25 @@ class Site:
         extra = ' target="_blank" rel="noopener"' if outside else ""
         return f'<a href="{esc(href)}"{extra}>{esc(text)}</a>'
 
+    def home_href(self, url, root):
+        """Like href, for links taken from the official home page. A vnit.ac.in address with a query
+        (?page_id=…) can't be matched to a copied page, so it opens on vnit.ac.in; an #anchor is kept."""
+        if not url:
+            return "", False
+        if "?" in url and "vnit.ac.in" in url.split("?")[0]:
+            return url, True
+        href, outside = self.href(url, root)
+        anchor = url.partition("#")[2]
+        if anchor and not outside:
+            href += "#" + anchor
+        return href, outside
+
+    def home_link(self, url, text, root, css=""):
+        href, outside = self.home_href(url, root)
+        cls = f' class="{css}"' if css else ""
+        extra = ' target="_blank" rel="noopener"' if outside else ""
+        return f'<a{cls} href="{esc(href)}"{extra}>{esc(text)}</a>'
+
     # ------------------------------------------------ menus
 
     def menu_items(self, items, root):
@@ -152,8 +203,9 @@ class Site:
                 out.append(f"<li>{label}</li>")
         return "".join(out)
 
-    def main_menu(self, root):
-        items = []
+    def main_menu(self, root, section):
+        current = ' aria-current="page"' if section == "home" else ""
+        items = [f'      <li><a href="{root}index.html"{current}>Home</a></li>']
         for item in self.menus.get("/", []):
             if item["label"] == "Home":
                 continue
@@ -179,38 +231,52 @@ class Site:
                 f'    <h2 class="side-menu-title">{home}</h2>\n'
                 f'    <ul>{self.menu_items(self.menus[sub], root)}</ul>\n  </aside>\n')
 
-    # ------------------------------------------------ frame
+    # ------------------------------------------------ frame (header, ticker and footer as on vnit.ac.in)
 
-    def emergency(self):
-        for line in read_raw("home.txt")[1]:
-            if line.startswith("Emergency Contact Numbers"):
-                return linkify(tidy(line))
-        return ""
+    def social(self):
+        """The square social icons at the right of the header, to VNIT's own accounts."""
+        out = []
+        order = ["Facebook", "Twitter", "Youtube", "Instagram", "Linkedin"]  # the official header's order
+        links = sorted(self.home["cards"]["social"]["links"],
+                       key=lambda i: order.index(i["label"].replace("Find Us on", "").strip()))
+        for item in links:
+            name = item["label"].replace("Find Us on", "").strip()
+            key = {"Twitter": "x"}.get(name, name.lower())
+            out.append(f'      <a class="social social-{key}" href="{esc(item["href"])}" target="_blank" rel="noopener" '
+                       f'title="VNIT on {esc(name)}" aria-label="VNIT on {esc(name)}">{icon(key)}</a>')
+        return "\n".join(out)
 
-    def footer(self):
-        if self.footer_cache is None:
-            lines = [tidy(x) for x in read_raw("contact_us.txt")[1] if tidy(x)]
-            phone = next(x for x in lines if x.startswith("Contact No"))
-            email = next(x for x in lines if "director_office@" in x)
-            self.footer_cache = (
-                '    <div><h2>Postal Address of VNIT</h2>' + "".join(f"<p>{esc(x)}</p>" for x in lines[1:4]) + "</div>\n"
-                f'    <div><h2>Director Office</h2><p>{linkify(phone)}</p><p>{linkify(email)}</p></div>\n'
-                '    <div><h2>On this site</h2>'
-                '<p><a href="$rootcontact-us/index.html">Contact Us</a></p>'
-                '<p><a href="$roottelephone-directory/index.html">Telephone Directory</a></p>'
-                f'<p><a href="$root{out_file(NOTICES)}">Notices</a> · <a href="$root{out_file(NEWS_ARCHIVE)}">News</a></p>'
-                '<p><button class="button secondary" type="button" data-open-assistant>Ask the VNIT Assistant</button></p></div>')
-        return self.footer_cache
+    def ticker(self, root):
+        """The green announcement strip; the text runs twice so the scroll loops without a gap."""
+        parts = []
+        for item in self.home["ticker"]:
+            parts.append(f'<span>{self.home_link(item["href"], item["label"], root)}</span>' if item["href"]
+                         else f"<span>{linkify(item['label'])}</span>")
+        line = "".join(parts)
+        return f'<div class="ticker-line">{line}</div><div class="ticker-line" aria-hidden="true">{line}</div>'
+
+    def footer(self, root):
+        foot = self.home["footer"]
+        rows = []
+        for row in foot["important"]:
+            rows.append("<p>" + join_pieces(
+                [esc(p["text"]) if "text" in p else self.home_link(p["href"], p["label"], root) for p in row]) + "</p>")
+        quick = "".join(f"<li>{self.home_link(q['href'], q['label'], root)}</li>" for q in foot["quick"])
+        logos = "".join(f'<li><img src="{root}assets/img/home/{esc(l["file"])}" alt="{esc(l["alt"])}" '
+                        f'width="{l["width"]}" height="{l["height"]}" loading="lazy"></li>' for l in foot["logos"])
+        heads = [esc(h) for h in foot["headings"]]
+        return (f'    <div class="footer-col wide"><h2>{heads[0]}</h2>{"".join(rows)}</div>\n'
+                f'    <div class="footer-col"><h2>{heads[1]}</h2><ul>{quick}</ul></div>\n'
+                f'    <div class="footer-col"><h2>{heads[2]}</h2><ul class="footer-logos">{logos}</ul></div>')
 
     def write(self, path, title, main, section="", scripts="", root_override=None):
         rel = out_file(path)
         root = root_override or "../" * rel.count("/")
-        logo = f'<img src="{root}assets/img/logo.png" alt="VNIT logo">' if self.has_logo else ""
         page = self.base.substitute(
-            title=esc(title), root=root, section=esc(section), emergency=self.emergency(),
-            logo=logo, hindi_name=HINDI_NAME, menu=self.main_menu(root),
-            main=main.replace("$root", root), footer=self.footer().replace("$root", root),
-            scripts=scripts.replace("$root", root))
+            title=esc(title), root=root, section=esc(section), hindi_name=HINDI_NAME,
+            social=self.social(), menu=self.main_menu(root, section), ticker=self.ticker(root),
+            main=main.replace("$root", root), footer=self.footer(root),
+            copyright=esc(self.home["footer"]["copyright"]), scripts=scripts.replace("$root", root))
         # Links keep the address's %-encoding (as on vnit.ac.in); the file on disk uses the real
         # characters, which is what a browser or server looks for after decoding the link.
         out = DIST / unquote(rel)
@@ -318,86 +384,118 @@ def build_news_archive(site):
     site.write(NEWS_ARCHIVE, "News", main, "news")
 
 
-# ---------------------------------------------------------------- home page (from the chatbot's crawl)
+# ---------------------------------------------------------------- home page (from the fresh copy of vnit.ac.in's home page)
 
-def raw_between(raw_file, start, stop):
-    lines = [tidy(x) for x in read_raw(raw_file)[1]]
-    first = lines.index(start) + 1
-    last = lines.index(stop, first) if stop else len(lines)
-    return [x for x in lines[first:last] if x]
-
-
-def home_news(site, limit=12):
-    titles = {tidy(p["title"]).rstrip("."): p for p in site.pages if p["kind"] == "post"}
-    items, seen = [], set()
-    for line in raw_between("home.txt", "📢 Latest VNIT News", "All News"):
-        if line in seen or "�" in line or re.search(r"candidates", line, re.I):
-            continue
-        seen.add(line)
-        page = titles.get(line.rstrip("."))
-        text = f'<a href="{out_file(page["path"])}">{esc(line)}</a>' if page else esc(line)
-        items.append(f"        <li>{text}</li>")
-        if len(items) == limit:
-            break
-    return "\n".join(items)
+def picture(item, css="", lazy=True):
+    """An <img> for a picture from assets/img/home/, with the official alt text and its real size."""
+    cls = f' class="{css}"' if css else ""
+    loading = ' loading="lazy"' if lazy else ""
+    return (f'<img{cls} src="assets/img/home/{esc(item["file"])}" alt="{esc(item["alt"])}" '
+            f'width="{item["width"]}" height="{item["height"]}"{loading}>')
 
 
-def home_events():
-    lines = raw_between("home.txt", "🎯 Upcoming VNIT Events", "All Events")
-    events, seen = [], set()
-    for i, line in enumerate(lines):
-        if line.startswith("📅") or line in seen:
-            continue
-        seen.add(line)
-        date = lines[i + 1] if i + 1 < len(lines) and lines[i + 1].startswith("📅") else ""
-        meta = f'<span class="meta">{esc(date)}</span>' if date else ""
-        events.append(f"        <li>{esc(line)}{meta}</li>")
-    return "\n".join(events)
+def home_lists(site, items):
+    return "\n".join(f"      <li>{site.home_link(i['href'], i['label'], '')}</li>" for i in items)
 
 
-def home_notices(site, limit=10):
-    return "\n".join(
-        f'        <li>{external(n["url"], n["title"])}'
-        f'<span class="meta">{esc(n["date"])}<span class="tag">{esc(n["category"])}</span></span></li>'
-        for n in site.notices[:limit])
+def home_slides(site):
+    slides, dots = [], []
+    total = len(site.home["slides"])
+    for n, slide in enumerate(site.home["slides"]):
+        caption = f'<p class="slide-caption">{esc(slide["caption"])}</p>' if slide["caption"] else ""
+        slides.append(f'          <li class="slide" aria-roledescription="slide" aria-label="{n + 1} of {total}">'
+                      f'<div class="slide-picture">{picture(slide, lazy=n > 0)}</div>{caption}</li>')
+        dots.append(f'        <button type="button" class="slider-dot" aria-label="Show photo {n + 1}"></button>')
+    return "\n".join(slides), "\n".join(dots)
 
 
-QUICK_LINKS = [
-    ("Fees", "section/academics/fees/index.html"),
-    ("Hostel", "section/hostel/index.html"),
-    ("Academic calendar", "academic-event-calendar/index.html"),
-    ("Placements", "section/tnp/index.html"),
-    ("Scholarships", "notices/index.html?q=scholarship"),
-    ("Telephone directory", "telephone-directory/index.html"),
-    ("Contact", "contact-us/index.html"),
-]
+def home_updates(site):
+    new = '<img class="new-badge" src="assets/img/home/new.png" alt="new" width="38" height="23">'
+    return "\n".join(f"    <li>{site.home_link(i['href'], i['label'], '')}{new if i['new'] else ''}</li>"
+                     for i in site.home["news_updates"]["items"])
 
 
-def home_director():
-    lines = [tidy(x) for x in read_raw("director.txt")[1] if tidy(x)]
-    name, role = lines[0], lines[1]
-    bio = " ".join(lines[3:5]).lstrip(": ")
-    bio = " ".join(re.split(r"(?<=[a-z)]\.) (?=[A-Z])", bio)[:2])
-    return f"      <p><strong>{esc(name)}</strong><br>{esc(role)}</p>\n      <p>{esc(bio)}</p>"
+def home_icon_boxes(site):
+    out = []
+    for box in site.home["icon_boxes"]:
+        href, outside = site.home_href(box["href"], "")
+        extra = ' target="_blank" rel="noopener"' if outside else ""
+        out.append(f'    <li><a href="{esc(href)}"{extra}><span class="icon-circle">{icon(box["icon"])}</span>'
+                   f'<span class="icon-label">{esc(box["label"])}</span></a></li>')
+    return "\n".join(out)
 
 
-def home_rankings():
-    return "\n".join(f"        <li>{esc(x)}</li>" for x in raw_between("home.txt", "VNIT Ranking", None))
+def card_items(site, items):
+    out = []
+    for item in items:
+        date = f'<span class="card-date">📅 {esc(item["date"])}</span>' if item["date"] else ""
+        out.append(f"<li>{site.home_link(item['href'], item['label'], '')}{date}</li>")
+    return "".join(out)
 
 
-def home_emergency():
-    line = next(tidy(x) for x in read_raw("home.txt")[1] if x.startswith("Emergency Contact Numbers"))
-    return f"      <p>{linkify(line)}</p>"
+def news_card(site, card, kind):
+    return (f'    <article class="home-card">{picture(card["picture"], "card-picture")}'
+            f'<h2 class="card-title {kind}">{esc(card["title"])}</h2>'
+            f'<ul class="card-list {kind}">{card_items(site, card["items"])}</ul>'
+            f'<p class="card-more">{site.home_link(card["more"]["href"], card["more"]["label"], "")}</p></article>')
+
+
+def social_card(site, social):
+    videos = "".join(f'<a class="video-box" href="{esc(v)}" target="_blank" rel="noopener">'
+                     f'<span class="video-play">{icon("play")}</span><span class="video-label">Watch on YouTube</span></a>'
+                     for v in social["videos"])
+    follow = "".join(f'<li>{site.home_link(l["href"], l["label"], "")}</li>' for l in social["links"])
+    return (f'    <article class="home-card social-card"><h2 class="social-title">{esc(social["title"])}</h2>'
+            f'<div class="videos">{videos}</div><ul class="follow-list">{follow}</ul></article>')
+
+
+def home_cards(site):
+    cards = site.home["cards"]
+    return "\n".join([news_card(site, cards["news"], "news"), news_card(site, cards["events"], "events"),
+                      social_card(site, cards["social"])])
+
+
+def home_photo_cards(site):
+    out = []
+    for card in site.home["photo_cards"]:
+        title = site.home_link(card["href"], card["title"], "") if card["href"] else esc(card["title"])
+        items = "".join(f'<li>{esc(i["number"])} {site.home_link(i["href"], i["label"], "")}</li>' for i in card["items"])
+        out.append(f'    <li class="photo-card">{picture(card["picture"])}<div><h2>{title}</h2><ul>{items}</ul></div></li>')
+    return "\n".join(out)
+
+
+def home_carousel(site):
+    items = site.home["carousel"]
+    slides = "\n".join(f'        <li class="slide">{picture(p)}</li>' for p in items)
+    dots = "\n".join(f'      <button type="button" class="slider-dot" aria-label="Show picture {n + 1}"></button>'
+                     for n in range(len(items)))
+    return slides, dots
+
+
+def home_stats(site):
+    return "\n".join(f'    <li><span class="stat-number">{int(s["number"]):,}</span>'
+                     f'<span class="stat-label">{esc(s["label"])}</span></li>' for s in site.home["stats"]["items"])
+
+
+def home_ranking(site):
+    return "\n".join(f'    <li><h3>{esc(r["title"])}</h3>{picture(r["picture"])}</li>'
+                     for r in site.home["ranking"]["items"])
 
 
 def build_home(site):
     template = Template((TEMPLATES / "home.html").read_text(encoding="utf-8"))
-    history = " ".join(tidy(x) for x in read_raw("history.txt")[1])
-    intro = re.match(r"(.+?\.)\s", history).group(1)
-    quick = "\n".join(f'        <li><a href="{href}">{esc(label)}</a></li>' for label, href in QUICK_LINKS)
+    home = site.home
+    slides, slide_dots = home_slides(site)
+    carousel, carousel_dots = home_carousel(site)
     main = template.substitute(
-        intro=esc(intro), notices=home_notices(site), news=home_news(site), quick_links=quick,
-        director=home_director(), events=home_events(), rankings=home_rankings(), emergency=home_emergency())
+        left_links=home_lists(site, home["left_links"]), right_links=home_lists(site, home["right_links"]),
+        slides=slides, slide_dots=slide_dots,
+        updates_title=esc(home["news_updates"]["title"]), updates=home_updates(site),
+        icon_boxes=home_icon_boxes(site), cards=home_cards(site),
+        photo_cards_background=home["backgrounds"]["photo cards background"], photo_cards=home_photo_cards(site),
+        carousel=carousel, carousel_dots=carousel_dots,
+        stats_background=home["backgrounds"]["stats background"], stats_title=esc(home["stats"]["title"]),
+        stats=home_stats(site), ranking_title=esc(home["ranking"]["title"]), ranking=home_ranking(site))
     site.write("/", "Home", main, "home")
 
 

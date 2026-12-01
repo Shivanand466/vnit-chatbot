@@ -7,6 +7,10 @@
 // back to /ask, so it still works with an older chatbot server.
 // Conversation state lives in memory only (no localStorage, no cookies), exactly
 // like the chat page, so it is forgotten when the visitor changes page.
+// The panel can be minimised to a small bar (the conversation, and an answer
+// still being written, carry on) or maximised to fill the window. Only that
+// panel state (closed, normal, minimised, maximised) is remembered for the tab,
+// in sessionStorage, so moving to another page keeps the panel as it was.
 (function () {
   "use strict";
 
@@ -79,13 +83,24 @@
   var KIND = { understand: "understood", route: "decided", search: "searched", plan: "planned",
     tool: "acted", reflect: "noticed", compact: "tidied", stop: "stopped", answer: "answered",
     verify: "checked", revise: "revised", fallback: "fallback", grade: "graded",
-    clarify: "asked back", handoff: "handed off" };
+    clarify: "asked back", handoff: "handed off", memory: "remembered" };
 
   var turns = [];   // earlier questions and the answers given, {q, a}, so follow-ups work
   var profile = {}; // details picked from clarifying questions (programme, gender...)
   var busy = null;  // the AbortController of the answer being written, while one is
   var els = {};
   var MAX_TURNS = 6;
+  var STATE_KEY = "vnit-assistant-panel";
+  var state = "closed";   // closed, normal, min (minimised) or max (maximised)
+  var size = "normal";    // the size to come back to from the minimised bar
+
+  var ICON = {
+    min: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 12.5h10" /></svg>',
+    max: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="3" width="10" height="10" rx="1" /></svg>',
+    restore: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="7.5" height="7.5" rx="1" />' +
+             '<path d="M5.5 5.5V3h7.5v7.5h-2.5" /></svg>',
+    close: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" /></svg>'
+  };
 
   function apiUrl() {
     if (window.VNIT_ASSISTANT_API) return window.VNIT_ASSISTANT_API;
@@ -199,11 +214,19 @@
     var head = el("div", "va-head");
     var title = el("h2", "va-title", "VNIT Assistant");
     title.id = "va-title";
-    els.close = el("button", "va-close");
-    els.close.type = "button";
-    els.close.setAttribute("aria-label", "Close the VNIT Assistant");
-    els.close.innerHTML = '<span aria-hidden="true">&times;</span>';
-    head.append(title, els.close);
+    var controls = el("div", "va-controls");
+    els.min = headButton("va-min-button", "Minimise assistant", ICON.min);
+    els.max = headButton("va-max-button", "Maximise assistant", ICON.max);
+    els.close = headButton("va-close-button", "Close assistant", ICON.close);
+    controls.append(els.min, els.max, els.close);
+    head.append(title, controls);
+
+    els.bar = el("button", "va-minbar");
+    els.bar.type = "button";
+    els.bar.hidden = true;
+    els.bar.innerHTML = '<span class="va-minbar-label">VNIT Assistant</span><span class="va-dot" aria-hidden="true"></span>';
+    els.bar.setAttribute("aria-label", "Restore the VNIT Assistant");
+    els.bar.title = "Restore the VNIT Assistant";
 
     els.chat = el("div", "va-chat");
     els.chat.setAttribute("aria-live", "polite");
@@ -238,23 +261,95 @@
     hint.appendChild(els.clear);
 
     els.panel.append(head, els.chat, els.form, hint);
-    document.body.append(els.launcher, els.panel);
+    document.body.append(els.launcher, els.panel, els.bar);
+  }
+
+  function headButton(cls, label, icon) {
+    var b = el("button", "va-head-button " + cls);
+    b.type = "button";
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    b.innerHTML = icon;
+    return b;
   }
 
   function showProfile() { els.clear.hidden = Object.keys(profile).length === 0; }
 
+  // ------------------------------------------------------------ panel state
+
+  function saveState() {
+    try { sessionStorage.setItem(STATE_KEY, JSON.stringify({ state: state, size: size })); } catch (e) { /* storage off */ }
+  }
+
+  function savedState() {
+    try { return JSON.parse(sessionStorage.getItem(STATE_KEY)) || {}; } catch (e) { return {}; }
+  }
+
+  // One place decides what is shown for each state, so the buttons, Esc and a
+  // page change can't leave the panel half in one state and half in another.
+  function setState(next) {
+    var shown = next === "normal" || next === "max";
+    if (shown) size = next;
+    state = next;
+    els.panel.hidden = !shown;
+    els.panel.classList.toggle("va-max", next === "max");
+    // Maximised, the panel starts below the demo banner, which must never be covered.
+    // The page can't scroll while it is maximised, so measuring once is enough.
+    var banner = document.querySelector(".demo-banner");
+    var below = banner ? banner.getBoundingClientRect().bottom + 8 : 0;
+    els.panel.style.top = next === "max" && below > 16 ? below + "px" : "";
+    els.bar.hidden = next !== "min";
+    if (next !== "min") {
+      els.bar.classList.remove("va-new");
+      els.bar.setAttribute("aria-label", "Restore the VNIT Assistant");
+    }
+    var root = document.documentElement.classList;
+    root.toggle("va-open", next !== "closed");
+    root.toggle("va-maxed", next === "max");
+    els.launcher.setAttribute("aria-expanded", shown ? "true" : "false");
+    var label = next === "max" ? "Restore assistant size" : "Maximise assistant";
+    els.max.setAttribute("aria-label", label);
+    els.max.title = label;
+    els.max.innerHTML = next === "max" ? ICON.restore : ICON.max;
+    if (shown) {
+      els.panel.classList.remove("va-pop");
+      void els.panel.offsetWidth;         // restart the short opening animation
+      els.panel.classList.add("va-pop");
+    }
+    saveState();
+  }
+
   function open() {
-    els.panel.hidden = false;
-    els.launcher.setAttribute("aria-expanded", "true");
-    document.documentElement.classList.add("va-open");
+    setState(size);
     els.input.focus();
   }
 
   function close() {
-    els.panel.hidden = true;
-    els.launcher.setAttribute("aria-expanded", "false");
-    document.documentElement.classList.remove("va-open");
+    setState("closed");
     els.launcher.focus();
+  }
+
+  function minimise() {
+    setState("min");
+    els.bar.focus();
+  }
+
+  function restore() {
+    setState(size);
+    els.chat.scrollTop = els.chat.scrollHeight;   // show what arrived while it was minimised
+    els.input.focus();
+  }
+
+  function toggleMax() {
+    setState(state === "max" ? "normal" : "max");
+    els.max.focus();
+  }
+
+  // An answer that arrives while the panel is minimised lights a dot on the bar.
+  function noticeAnswer() {
+    if (state !== "min") return;
+    els.bar.classList.add("va-new");
+    els.bar.setAttribute("aria-label", "Restore the VNIT Assistant (a new answer arrived)");
   }
 
   // ------------------------------------------------------------ conversation
@@ -396,7 +491,17 @@
     meta.appendChild(tool("Regenerate", "Ask the same question again", function () {
       if (!busy && data.question) send(data.question, data.question);
     }));
+    if (data.memory) {
+      meta.appendChild(tool("Ask again fresh", "Search the documents and write the answer again, without the saved answer",
+        function () { if (!busy && data.question) send(data.question, data.question, true); }));
+    }
     meta.appendChild(el("span", "va-mode", data.mode));
+    if (data.memory) {
+      var remembered = el("span", "va-memory", "Answered from memory · checked still current");
+      remembered.title = "Answered on " + String(data.memory.answered_at).slice(0, 10) + ". The documents it used " +
+        "are unchanged and no newer document on this topic has appeared since.";
+      meta.appendChild(remembered);
+    }
     var v = data.verification;
     if (v && (v.verdict === "verified" || v.verdict === "unsupported")) {
       var ok = v.verdict === "verified";
@@ -467,9 +572,10 @@
     els.send.classList.toggle("va-stop", !!controller);
   }
 
-  function requestBody(question) {
+  function requestBody(question, fresh) {
     return JSON.stringify({ question: question, turns: turns.slice(-MAX_TURNS),
-                            history: turns.slice(-3).map(function (t) { return t.q; }), profile: profile });
+                            history: turns.slice(-3).map(function (t) { return t.q; }), profile: profile,
+                            fresh: !!fresh });
   }
 
   function errorAnswer(question, resp) {
@@ -481,10 +587,10 @@
   // Server-Sent Events from /ask/stream: "step" lines, "token" pieces of the
   // answer, "replace" when the checker made it revise, then "done" (what /ask
   // returns). Resolves to null when the server has no /ask/stream (an older one).
-  function streamAnswer(question, turn, signal) {
+  function streamAnswer(question, turn, signal, fresh) {
     return fetch(apiUrl().replace(/\/ask$/, "/ask/stream"), {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: requestBody(question), signal: signal
+      body: requestBody(question, fresh), signal: signal
     }).then(function (resp) {
       if (resp.status === 404 || resp.status === 405 || !resp.body) return null;
       if (!resp.ok) return errorAnswer(question, resp);
@@ -518,27 +624,28 @@
     });
   }
 
-  function plainAnswer(question, signal) {
+  function plainAnswer(question, signal, fresh) {
     return fetch(apiUrl(), {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: requestBody(question), signal: signal
+      body: requestBody(question, fresh), signal: signal
     }).then(function (resp) { return resp.ok ? resp.json() : errorAnswer(question, resp); });
   }
 
   // `shown` is what appears as the visitor's message: the question itself, or
   // the choice they clicked ("B.Tech") when a clarified question is re-asked.
-  function send(question, shown) {
+  // `fresh` ("Ask again fresh") asks the server not to use its answer memory.
+  function send(question, shown, fresh) {
     if (busy) return;
     addMine(shown);
     var pending = addThinking();
     var controller = new AbortController();
     setBusy(controller);
 
-    streamAnswer(question, pending, controller.signal).catch(function (err) {
+    streamAnswer(question, pending, controller.signal, fresh).catch(function (err) {
       if (err && err.name === "AbortError") throw err;
       return null;                                     // the stream failed: try /ask
     }).then(function (data) {
-      return data || plainAnswer(question, controller.signal);
+      return data || plainAnswer(question, controller.signal, fresh);
     }).then(function (data) {
       fillAnswer(pending, data, data._corrected);
       if (data.mode !== "error" && data.mode !== "clarify") {
@@ -555,7 +662,8 @@
       }
     }).then(function () {
       setBusy(null);
-      els.input.focus();
+      noticeAnswer();
+      if (state === "normal" || state === "max") els.input.focus();
     });
   }
 
@@ -566,6 +674,9 @@
       if (els.panel.hidden) open(); else close();
     });
     els.close.addEventListener("click", close);
+    els.min.addEventListener("click", minimise);
+    els.max.addEventListener("click", toggleMax);
+    els.bar.addEventListener("click", restore);
     els.clear.addEventListener("click", function () { profile = {}; showProfile(); });
     els.form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -579,8 +690,11 @@
       els.input.style.height = "auto";
       els.input.style.height = Math.min(els.input.scrollHeight, 120) + "px";
     });
+    // Esc steps back one level: maximised -> normal size -> closed.
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !els.panel.hidden) close();
+      if (e.key !== "Escape") return;
+      if (state === "max") { setState("normal"); els.input.focus(); }
+      else if (state === "normal") close();
     });
     document.querySelectorAll("[data-open-assistant]").forEach(function (b) {
       b.addEventListener("click", function (e) { e.preventDefault(); open(); });
@@ -590,7 +704,10 @@
   function start() {
     build();
     wire();
+    var saved = savedState();
+    if (saved.size === "normal" || saved.size === "max") size = saved.size;
     if (new URLSearchParams(window.location.search).get("assistant") === "open") open();
+    else if (saved.state === "normal" || saved.state === "max" || saved.state === "min") setState(saved.state);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

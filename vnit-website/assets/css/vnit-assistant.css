@@ -31,8 +31,36 @@
 
 .va-head { display: flex; align-items: center; justify-content: space-between; background: #0b2545; color: #fff; padding: 10px 10px 10px 16px; flex: none; }
 .va-title { margin: 0; font-size: 1rem; color: #fff; }
-.va-close { font: inherit; font-size: 1.5rem; line-height: 1; color: #fff; background: transparent; border: 0; border-radius: 8px; width: 36px; height: 36px; cursor: pointer; }
-.va-close:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* Minimise, maximise/restore and close, right-aligned in the header */
+.va-controls { display: flex; gap: 2px; margin-left: auto; }
+.va-head-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; color: #fff; background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.va-head-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.va-head-button:hover { background: rgba(255, 255, 255, 0.15); }
+.va-panel .va-head-button:focus-visible { outline: 3px solid #8ab4f8; outline-offset: -3px; }
+
+/* Maximised: the whole window above the page, the chat column centred and readable */
+.va-panel.va-max { top: 16px; left: 16px; right: 16px; bottom: 16px; width: auto; height: auto; max-height: none; }
+.va-max .va-chat { padding-left: max(12px, calc((100% - 900px) / 2)); padding-right: max(12px, calc((100% - 900px) / 2)); }
+.va-max .va-form, .va-max .va-hint { padding-left: max(8px, calc((100% - 900px) / 2)); padding-right: max(8px, calc((100% - 900px) / 2)); }
+.va-maxed, .va-maxed body { overflow: hidden; }
+
+/* Minimised: a small bar at the bottom right; a dot when an answer arrived meanwhile */
+.va-minbar {
+  position: fixed; right: 20px; bottom: 20px; z-index: 950;
+  display: inline-flex; align-items: center; gap: 10px;
+  font: inherit; font-weight: 600; font-size: 0.92rem; color: #fff;
+  background: #0b2545; border: 0; border-radius: 10px; padding: 11px 16px;
+  box-shadow: 0 6px 20px rgba(11, 37, 69, 0.3); cursor: pointer;
+}
+.va-minbar[hidden] { display: none; }
+.va-minbar:hover { background: #13315c; }
+.va-minbar:focus-visible { outline: 3px solid #1a73e8; outline-offset: 3px; }
+.va-dot { width: 9px; height: 9px; border-radius: 50%; background: #f5a623; display: none; }
+.va-minbar.va-new .va-dot { display: inline-block; }
+
+.va-pop { animation: va-pop 0.18s ease-out; }
+@keyframes va-pop { from { opacity: 0.4; transform: scale(0.98); } to { opacity: 1; transform: none; } }
 
 .va-chat { flex: 1 1 auto; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .va-intro { background: #fff; border: 1px solid #d9dee5; border-radius: 12px; padding: 10px 12px; }
@@ -82,6 +110,7 @@
 .va-check { border-radius: 10px; padding: 1px 7px; border: 1px solid #d9dee5; }
 .va-ok { color: #156a34; border-color: #156a34; }
 .va-warn { color: #8a4100; border-color: #8a4100; }
+.va-memory { border-radius: 10px; padding: 1px 7px; border: 1px solid #2f6db3; color: #2f6db3; }
 .va-rate { display: flex; gap: 4px; margin-left: auto; align-items: center; }
 .va-rate button { font: inherit; font-size: 0.9rem; line-height: 1; cursor: pointer; background: #fff; border: 1px solid #d9dee5; border-radius: 7px; padding: 3px 7px; }
 .va-rate button:disabled { opacity: 0.5; cursor: default; }
@@ -134,7 +163,10 @@
   .va-panel { right: 0; bottom: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
   .va-launcher { right: 12px; bottom: 12px; width: 56px; height: 56px; padding: 0; justify-content: center; }
   .va-launcher-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .va-panel.va-max { top: 0; left: 0; right: 0; bottom: 0; }
+  .va-max-button { display: none; }        /* the panel is already full screen on a phone */
+  .va-minbar { right: 12px; bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .va-typing i, .va-live div.va-now::before, .va-cursor::after { animation: none; }
+  .va-typing i, .va-live div.va-now::before, .va-cursor::after, .va-pop { animation: none; }
 }

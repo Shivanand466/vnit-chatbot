@@ -1,56 +1,73 @@
-<section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">Visvesvaraya National Institute of Technology, Nagpur</h1>
-  <p>$intro</p>
-  <div class="hero-actions">
-    <a class="button" href="section/academics/admission/index.html">Admissions</a>
-    <a class="button secondary" href="academic-event-calendar/index.html">Academic calendar</a>
-    <button class="button secondary" type="button" data-open-assistant>Ask the VNIT Assistant</button>
+<h1 class="visually-hidden">Visvesvaraya National Institute of Technology, Nagpur</h1>
+<section class="home-top">
+  <nav class="home-links" aria-label="Institute links">
+    <ul>
+$left_links
+    </ul>
+  </nav>
+  <div class="home-centre">
+    <div class="slider" data-slider aria-roledescription="carousel" aria-label="Photos from vnit.ac.in">
+      <div class="slider-window">
+        <ul class="slider-track">
+$slides
+        </ul>
+      </div>
+      <button class="slider-arrow prev" type="button" aria-label="Previous photo"></button>
+      <button class="slider-arrow next" type="button" aria-label="Next photo"></button>
+      <div class="slider-dots">
+$slide_dots
+      </div>
+    </div>
+    <p class="home-ask"><button class="button ask-button" type="button" data-open-assistant>Ask the VNIT Assistant</button></p>
+  </div>
+  <nav class="home-links" aria-label="Student links">
+    <ul>
+$right_links
+    </ul>
+  </nav>
+</section>
+<section class="home-updates" aria-labelledby="updates-title">
+  <h2 id="updates-title">$updates_title</h2>
+  <ul class="updates-list">
+$updates
+  </ul>
+</section>
+<section class="home-icons" aria-label="Notices">
+  <ul>
+$icon_boxes
+  </ul>
+</section>
+<section class="home-cards">
+  <div class="home-cards-inner">
+$cards
   </div>
 </section>
-<div class="home-grid">
-  <div>
-    <section class="panel" aria-labelledby="notices-title">
-      <h2 id="notices-title">Latest notices</h2>
-      <ul class="item-list">
-$notices
+<section class="home-photo-cards" style="background-image: url(assets/img/home/$photo_cards_background)">
+  <ul>
+$photo_cards
+  </ul>
+</section>
+<section class="home-carousel" aria-label="Congratulations">
+  <div class="slider carousel" data-slider data-per-view aria-roledescription="carousel" aria-label="Congratulations">
+    <div class="slider-window">
+      <ul class="slider-track">
+$carousel
       </ul>
-      <a class="more-link" href="notices/index.html">All notices</a>
-    </section>
-    <section class="panel" aria-labelledby="news-title">
-      <h2 id="news-title">News and events</h2>
-      <ul class="item-list">
-$news
-      </ul>
-      <a class="more-link" href="news-archive/index.html">All news and events</a>
-    </section>
+    </div>
+    <div class="slider-dots">
+$carousel_dots
+    </div>
   </div>
-  <div>
-    <section class="panel" aria-labelledby="quick-title">
-      <h2 id="quick-title">Quick links</h2>
-      <ul class="quick-links">
-$quick_links
-      </ul>
-    </section>
-    <section class="panel" aria-labelledby="director-title">
-      <h2 id="director-title">From the Director</h2>
-$director
-      <a class="more-link" href="director-vnit-nagpur/index.html">Read more</a>
-    </section>
-    <section class="panel" aria-labelledby="events-title">
-      <h2 id="events-title">Upcoming events</h2>
-      <ul class="item-list">
-$events
-      </ul>
-    </section>
-    <section class="panel" aria-labelledby="ranking-title">
-      <h2 id="ranking-title">VNIT Ranking</h2>
-      <ul class="item-list">
-$rankings
-      </ul>
-    </section>
-    <section class="panel" aria-labelledby="emergency-title">
-      <h2 id="emergency-title">Emergency contacts</h2>
-$emergency
-    </section>
-  </div>
-</div>
+</section>
+<section class="home-stats" style="background-image: url(assets/img/home/$stats_background)" aria-labelledby="stats-title">
+  <h2 id="stats-title">$stats_title</h2>
+  <ul>
+$stats
+  </ul>
+</section>
+<section class="home-ranking" aria-labelledby="ranking-title">
+  <h2 id="ranking-title">$ranking_title</h2>
+  <ul>
+$ranking
+  </ul>
+</section>

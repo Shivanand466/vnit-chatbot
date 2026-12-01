@@ -1,12 +1,23 @@
-/* VNIT website (student project demo): one stylesheet for every page. */
+/* VNIT website (student project demo): one stylesheet for every page.
+   Colours follow vnit.ac.in's own stylesheet (checks/reference/HOME-LAYOUT.md). Its web fonts
+   (Poppins, Roboto, Mochiy Pop P One) are not loaded, so the demo works offline: system fonts instead. */
 
 :root {
-  --navy: #0b2545;
-  --navy-2: #13315c;
+  --navy: #153044;
+  --navy-list: #16283e;
+  --navy-footer: #1b374c;
   --navy-text: #e8eef6;
-  --accent: #a6460b;
-  --accent-dark: #7f3508;
-  --accent-soft: #fdf1e7;
+  --green: #a9d39e;
+  --red: #e05050;
+  --red-events: #d9534f;
+  --crimson: #c32145;
+  --news-blue: #003366;
+  --logo-blue: #1649a4;
+  --accent: #1247aa;
+  --accent-dark: #0c3580;
+  --accent-soft: #e9effb;
+  --ask: #a6460b;
+  --ask-dark: #7f3508;
   --ink: #1d2733;
   --muted: #4a5666;
   --line: #d9dee5;
@@ -15,7 +26,7 @@
   --focus: #1a73e8;
   --radius: 6px;
   --max: 1200px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", Arial, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Nirmala UI", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
   line-height: 1.55;
@@ -27,41 +38,75 @@ img { max-width: 100%; height: auto; }
 a { color: var(--accent); }
 a:hover { color: var(--accent-dark); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--paper); padding: 8px 12px; z-index: 100; }
 .skip-link:focus { left: 8px; top: 8px; }
 
-/* Top bars */
-.demo-banner { background: #fff4c2; color: #3d3100; font-size: 0.85rem; padding: 6px 16px; text-align: center; }
+/* Demo banner: always the first thing on every page */
+.demo-banner { position: relative; z-index: 60; background: #fff4c2; color: #3d3100; font-size: 0.85rem; padding: 6px 16px; text-align: center; }
 .demo-banner a { color: #5a3a00; font-weight: 600; }
-.emergency-bar { background: var(--navy-2); color: var(--navy-text); font-size: 0.85rem; padding: 5px 16px; text-align: center; }
-.emergency-bar a { color: #ffd9b8; }
 
-/* Header and menu */
-.site-header { background: var(--navy); color: var(--navy-text); }
-.header-inner { max-width: var(--max); margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.wordmark { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 12px; }
-.wordmark:hover { color: #fff; }
-.wordmark img { width: 56px; height: 56px; }
-.wordmark-text { display: flex; flex-direction: column; }
-.wordmark-name { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
-.wordmark-hindi { font-size: 0.95rem; color: #c9d6e8; }
-.menu-toggle { display: none; background: transparent; color: #fff; border: 1px solid #8aa0bd; border-radius: var(--radius); padding: 8px 14px; font: inherit; cursor: pointer; }
+/* Header: emblem and name in the middle, social icons on the right, as on vnit.ac.in */
+.site-header { background: #fff; color: var(--logo-blue); }
+.header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 6px 36px; min-height: 93px; }
+.wordmark { grid-column: 2; display: flex; align-items: center; gap: 6px; color: var(--logo-blue); text-decoration: none; }
+.wordmark:hover { color: var(--logo-blue); }
+.wordmark img { width: 64px; height: auto; }
+.wordmark-text { display: flex; flex-direction: column; line-height: 1.25; }
+.wordmark-hindi { font-size: 1.35rem; font-weight: 700; }
+.wordmark-name { font-size: 0.95rem; font-weight: 700; }
+.wordmark-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.02em; color: #003399; }
+.header-social { grid-column: 3; justify-self: end; display: flex; gap: 9px; }
+.social { display: inline-flex; width: 27px; height: 27px; align-items: center; justify-content: center; color: #fff; border-radius: 2px; }
+.social svg { width: 17px; height: 17px; fill: currentColor; }
+.social-facebook { background: #3b5998; }
+.social-x { background: #1da1f2; }
+.social-youtube { background: #e62117; }
+.social-instagram { background: #262626; }
+.social-linkedin { background: #0e76a8; }
+.social:hover { color: #fff; opacity: 0.85; }
+.menu-toggle { display: none; grid-column: 3; justify-self: end; background: none; border: 0; padding: 8px; cursor: pointer; }
+.menu-toggle span { display: block; width: 26px; height: 2px; margin: 6px 0; background: #444; }
 
-.main-nav { background: var(--navy-2); }
-.menu { list-style: none; margin: 0 auto; padding: 0 8px; max-width: var(--max); display: flex; flex-wrap: wrap; }
+.main-nav { background: var(--navy); }
+.menu { list-style: none; margin: 0; padding: 4px 30px; display: flex; flex-wrap: wrap; column-gap: 2px; }
 .menu > li { position: relative; }
-.menu > li > a, .menu-button { display: block; color: #fff; text-decoration: none; padding: 11px 8px; font: inherit; font-size: 0.9rem; background: none; border: 0; cursor: pointer; }
-.menu > li > a:hover, .menu-button:hover, .menu > li:focus-within > .menu-button { background: var(--navy); color: #fff; }
-.menu-button::after { content: ""; display: inline-block; margin-left: 6px; border: 4px solid transparent; border-top-color: currentColor; vertical-align: 2px; }
-.submenu { display: none; position: absolute; left: 0; top: 100%; min-width: 260px; max-height: 70vh; overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 8px 24px rgba(11, 37, 69, 0.18); list-style: none; margin: 0; padding: 6px 0; z-index: 50; }
+.menu > li > a, .menu-button { display: block; color: #fff; text-decoration: none; padding: 5px 5px; font: inherit; font-size: 0.875rem; background: none; border: 0; cursor: pointer; }
+.menu > li > a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.menu > li > a:hover, .menu-button:hover, .menu > li:focus-within > .menu-button { color: #cfe0f5; }
+.menu-button::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 6px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); vertical-align: 3px; }
+.submenu { display: none; position: absolute; left: 0; top: 100%; min-width: 300px; max-height: 70vh; overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 8px 24px rgba(11, 37, 69, 0.18); list-style: none; margin: 0; padding: 6px 0; z-index: 50; }
 .submenu a { display: block; padding: 8px 14px; color: var(--ink); text-decoration: none; font-size: 0.93rem; }
 .submenu a:hover, .submenu a:focus-visible { background: var(--accent-soft); color: var(--accent-dark); }
 .menu > li:hover > .submenu, .menu > li.open > .submenu { display: block; }
 .menu > li:last-child > .submenu, .menu > li:nth-last-child(2) > .submenu { left: auto; right: 0; }
 
+/* Green announcement strip (a <marquee> on vnit.ac.in; here a CSS scroll that stops on hover) */
+.ticker { background: var(--green); overflow: hidden; height: 60px; display: flex; align-items: center; }
+.ticker-track { display: flex; width: max-content; animation: ticker-scroll 45s linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-line { display: flex; gap: 24px; padding-right: 24px; white-space: nowrap; font-size: 1.2rem; color: #000; }
+.ticker a { color: #1d4e89; text-decoration: none; }
+.ticker a:hover { text-decoration: underline; }
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker { height: auto; padding: 8px 16px; }
+  .ticker-track { animation: none; width: auto; }
+  .ticker-line { white-space: normal; flex-wrap: wrap; }
+  .ticker-line[aria-hidden="true"] { display: none; }
+}
+
 @media (max-width: 899px) {
-  .menu-toggle { display: block; }
+  .header-inner { grid-template-columns: 1fr auto; padding: 8px 12px; min-height: 0; }
+  .header-side, .header-social { display: none; }
+  .wordmark { grid-column: 1; }
+  .wordmark img { width: 40px; }
+  .wordmark-text { white-space: nowrap; }
+  .wordmark-hindi { font-size: 0.72rem; }
+  .wordmark-name { font-size: 0.56rem; }
+  .wordmark-tag { font-size: 0.48rem; }
+  .menu-toggle { display: block; grid-column: 2; }
   .main-nav { display: none; }
   .main-nav.open { display: block; }
   .menu { flex-direction: column; padding: 0; }
@@ -70,15 +115,16 @@ a:hover { color: var(--accent-dark); }
   .menu > li.open > .submenu { display: block; }
   .submenu { position: static; box-shadow: none; border: 0; border-radius: 0; max-height: none; background: #f0f3f8; }
   .submenu a { padding: 10px 28px; }
-  .wordmark-name { font-size: 1.05rem; }
+  .ticker { height: 50px; }
+  .ticker-line { font-size: 1.05rem; }
 }
 
-/* Main area */
+/* Main area (content pages) */
 main { max-width: var(--max); margin: 0 auto; padding: 20px 16px 48px; display: block; }
 main:focus { outline: none; }
 h1 { font-size: 1.75rem; line-height: 1.25; color: var(--navy); margin: 8px 0 18px; }
 h2 { font-size: 1.3rem; color: var(--navy); margin: 28px 0 10px; }
-h3 { font-size: 1.08rem; color: var(--navy-2); margin: 22px 0 8px; }
+h3 { font-size: 1.08rem; color: var(--navy); margin: 22px 0 8px; }
 
 .breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.88rem; color: var(--muted); }
 .breadcrumbs li + li::before { content: "\203A"; margin-right: 4px; }
@@ -125,31 +171,11 @@ th { background: var(--wash); color: var(--navy); }
 .button:hover { background: var(--accent-dark); color: #fff; }
 .button.secondary { background: var(--paper); color: var(--navy); border: 1px solid #9fb0c6; }
 .button.secondary:hover { background: var(--wash); color: var(--navy); }
-
-/* Home page */
-.hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; border-radius: 10px; padding: 32px 28px; margin-bottom: 28px; }
-.hero h1 { color: #fff; font-size: 2rem; margin-top: 0; }
-.hero p { max-width: 760px; color: #dce5f1; font-size: 1.05rem; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.hero .button.secondary { background: transparent; color: #fff; border-color: #8aa0bd; }
-.hero .button.secondary:hover { background: rgba(255, 255, 255, 0.1); }
-.home-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
-.panel { border: 1px solid var(--line); border-radius: 10px; padding: 4px 18px 16px; margin-bottom: 24px; }
-.panel h2 { margin-top: 14px; }
 .item-list { list-style: none; margin: 0; padding: 0; }
 .item-list li { padding: 9px 0; border-bottom: 1px solid #eceff3; }
 .item-list li:last-child { border-bottom: 0; }
 .meta { display: block; font-size: 0.82rem; color: var(--muted); }
 .tag { display: inline-block; font-size: 0.75rem; background: var(--wash); color: var(--navy); border-radius: 10px; padding: 1px 8px; margin-left: 6px; text-transform: capitalize; }
-.quick-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.quick-links a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; font-weight: 600; }
-.quick-links a:hover { background: var(--accent-soft); }
-.more-link { display: inline-block; margin-top: 10px; font-weight: 600; }
-@media (max-width: 899px) {
-  .home-grid { grid-template-columns: 1fr; gap: 0; }
-  .hero { padding: 22px 18px; }
-  .hero h1 { font-size: 1.5rem; }
-}
 
 /* Notices page */
 .notice-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
@@ -162,13 +188,163 @@ th { background: var(--wash); color: var(--navy); }
 .notices-table td:first-child { white-space: nowrap; }
 .notices-table .found-on { display: block; font-size: 0.8rem; color: var(--muted); }
 
-/* Footer */
-.site-footer { background: var(--navy); color: var(--navy-text); padding: 28px 16px 18px; font-size: 0.92rem; }
-.footer-inner { max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-.site-footer h2 { color: #fff; font-size: 1rem; margin: 0 0 8px; }
-.site-footer p { margin: 0 0 4px; }
-.site-footer a { color: #ffd9b8; }
-.site-footer .footer-credit { max-width: var(--max); margin: 20px auto 0; padding-top: 12px; border-top: 1px solid #24446f; color: #c9d6e8; font-size: 0.85rem; }
+/* ======================================================================
+   Home page: the sections of vnit.ac.in's home page, in its order
+   ====================================================================== */
+body[data-section="home"] main { max-width: none; padding: 0; }
+
+/* Link lists either side of the slider */
+.home-top { display: grid; grid-template-columns: 271px minmax(0, 1fr) 265px; gap: 10px; padding: 20px 15px 20px 10px; align-items: start; }
+.home-links ul { list-style: none; margin: 0; padding: 0 10px; background: var(--navy-list); }
+.home-links a { display: block; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.12rem; line-height: 1.3; padding: 12px 0 11px; border-bottom: 2px solid #fff; }
+.home-links li:last-child a { border-bottom: 0; }
+.home-links a:hover { color: #cfe0f5; }
+.home-centre { min-width: 0; }
+
+/* Sliders (photos at the top, congratulations further down): plain JS in site.js */
+.slider { position: relative; }
+.slider-window { overflow: hidden; }
+.slider-track { list-style: none; margin: 0; padding: 0; display: flex; transition: transform 0.6s ease; }
+.slide { flex: 0 0 100%; min-width: 0; }
+.slide-picture { height: 385px; display: flex; align-items: center; justify-content: center; }
+.slide-picture img { max-height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.slide-caption { margin: 6px 0 0; text-align: center; font-size: 1.05rem; color: #000; line-height: 1.3; }
+.slider-arrow { position: absolute; top: 175px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.45); cursor: pointer; }
+.slider-arrow::before { content: ""; position: absolute; top: 14px; width: 10px; height: 10px; border: solid #fff; border-width: 0 0 3px 3px; }
+.slider-arrow.prev { left: 8px; }
+.slider-arrow.prev::before { left: 16px; transform: rotate(45deg); }
+.slider-arrow.next { right: 8px; }
+.slider-arrow.next::before { left: 12px; transform: rotate(-135deg); }
+.slider-arrow:hover { background: rgba(0, 0, 0, 0.7); }
+.slider-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.slider-dot { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.slider-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c4c4c4; }
+.slider-dot[aria-current="true"]::before { background: #000; }
+.home-ask { text-align: center; margin: 14px 0 0; }
+.ask-button { background: var(--ask); }
+.ask-button:hover { background: var(--ask-dark); }
+@media (prefers-reduced-motion: reduce) { .slider-track { transition: none; } }
+
+/* News and updates: green label, grey list */
+.home-updates { display: grid; grid-template-columns: 195px minmax(0, 1fr); border-bottom: 1px solid #333; }
+.home-updates h2 { margin: 0; background: var(--green); color: var(--navy); display: flex; align-items: center; padding: 10px; font-size: 1.15rem; font-weight: 800; text-transform: uppercase; line-height: 1.05; }
+.updates-list { list-style: none; margin: 0; padding: 14px 10px 18px; background: #f8f8f8; }
+.updates-list li { padding: 7px 0 9px; text-align: justify; }
+.updates-list a { color: #1d4e89; font-weight: 700; text-decoration: none; text-transform: capitalize; font-size: 1rem; }
+.updates-list a:hover { text-decoration: underline; }
+.new-badge { vertical-align: -4px; margin-left: 4px; }
+
+/* Five icon boxes */
+.home-icons ul { list-style: none; margin: 0; padding: 50px 20px 52px; display: flex; flex-wrap: wrap; justify-content: center; }
+.home-icons li { width: 224px; text-align: center; }
+.home-icons a { color: #111; font-weight: 500; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 1.1rem; }
+.icon-circle { width: 60px; height: 60px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; }
+.icon-circle svg { width: 28px; height: 28px; fill: var(--red); }
+.home-icons a:hover .icon-label { color: var(--red); }
+
+/* Three cards on the grey band: news, events, social media */
+.home-cards { background: #cfcfcf; position: relative; padding: 40px 58px; }
+.home-cards::before { content: ""; position: absolute; top: 0; left: 50%; margin-left: -18px; border: 18px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.home-cards-inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.home-card { background: #fff; border: 1px dashed var(--red); padding: 20px; min-width: 0; }
+.card-picture { width: 100%; height: 146px; object-fit: cover; display: block; }
+.card-title { margin: 20px 0 0; padding: 14px 20px; color: #fff; font-size: 1.15rem; border-radius: 8px 8px 0 0; }
+.card-title.news { background: var(--news-blue); }
+.card-title.events { background: var(--red-events); }
+.card-list { list-style: none; margin: 0; padding: 0 20px 0 64px; max-height: 500px; overflow-y: auto; background: #fafafa; border: 1px solid #e3e3e3; border-top: 0; }
+.card-list li { padding: 12px 0; border-bottom: 1px dashed #d6d6d6; line-height: 1.8; }
+.card-list a { color: #1d3c6e; text-decoration: none; font-size: 1rem; }
+.card-list.events a { color: var(--red); }
+.card-list a:hover { text-decoration: underline; }
+.card-date { display: block; color: var(--red); }
+.card-more { margin: 20px 0 0; background: #eee; padding: 10px 12px; font-weight: 800; font-size: 1.15rem; }
+.card-more a { color: var(--red); text-decoration: none; }
+.social-title { margin: 0; background: #ececec; color: var(--red); padding: 6px 10px; font-size: 1.25rem; font-weight: 500; text-transform: uppercase; }
+.videos { display: flex; flex-direction: column; gap: 38px; margin: 20px 0; }
+.video-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; aspect-ratio: 16 / 13.7; background: #111 linear-gradient(160deg, #3a3a3a, #000); color: #fff; text-decoration: none; }
+.video-play { width: 68px; height: 48px; border-radius: 12px; background: #f00; display: flex; align-items: center; justify-content: center; }
+.video-play svg { width: 26px; height: 26px; fill: #fff; }
+.video-label { font-size: 0.9rem; }
+.video-box:hover .video-play { background: #c00; }
+.follow-list { list-style: none; margin: 0; padding: 0; }
+.follow-list li { padding: 3px 0; }
+.follow-list a { color: var(--accent); text-decoration: none; font-size: 1.12rem; }
+
+/* Six photo cards on a light doodle pattern */
+.home-photo-cards { background-color: #fff; background-size: cover; background-position: center; padding: 55px 60px 60px; }
+.home-photo-cards > ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; }
+.photo-card { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; background: #fff; border-radius: 22px; padding: 12px; box-shadow: 4px 5px 0 #f0d6dc; border: 1px solid #f3e4e7; }
+.photo-card img { width: 180px; height: 120px; object-fit: cover; }
+.photo-card h2 { margin: 0 0 2px; color: var(--red); font-size: 1.05rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+.photo-card h2 a { color: inherit; text-decoration: none; }
+.photo-card ul { list-style: none; margin: 0; padding: 0; color: #555; font-size: 0.95rem; line-height: 1.3; }
+.photo-card ul a { color: #555; text-decoration: none; }
+.photo-card ul a:hover { color: var(--red); }
+
+/* Congratulations carousel: about four pictures at a time */
+.home-carousel { padding: 30px 10px 24px; }
+.carousel { --per-view: 4; }
+.carousel .slide { flex: 0 0 calc(100% / var(--per-view)); padding: 0 4px; }
+.carousel .slide img { display: block; width: 100%; height: auto; }
+
+/* Stats and figures */
+.home-stats { background-color: #f2f2f2; background-size: cover; background-position: center; padding: 50px 20px 70px; text-align: center; }
+.home-stats h2 { margin: 0 0 30px; font-size: 1.4rem; color: var(--navy); }
+.home-stats ul { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1366px; }
+.stat-number { display: block; color: var(--red); font-size: 2.75rem; font-weight: 600; line-height: 1.1; }
+.stat-label { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; color: #000; text-transform: uppercase; margin-top: 4px; }
+
+/* VNIT Ranking */
+.home-ranking { padding: 60px 20px 30px; text-align: center; }
+.home-ranking h2 { margin: 0 0 60px; font-size: 1.4rem; color: var(--navy); text-transform: uppercase; }
+.home-ranking ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.home-ranking li { border: 1px solid var(--crimson); border-radius: 6px; padding: 12px 20px 26px; min-height: 196px; }
+.home-ranking h3 { margin: 0 0 8px; color: var(--crimson); font-size: 1.25rem; font-weight: 500; }
+.home-ranking img { max-height: 135px; max-width: 72%; width: auto; }
+
+@media (max-width: 1100px) {
+  .home-top { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+  .home-cards { padding: 30px 20px; }
+  .home-photo-cards { padding: 40px 20px; }
+  .home-photo-cards > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .home-top { grid-template-columns: 1fr; padding: 16px 10px; }
+  .home-centre { order: -1; }
+  .home-links a { text-align: center; font-weight: 400; font-size: 1.1rem; }
+  .slide-picture { height: 260px; }
+  .slider-arrow { top: 110px; }
+  .home-updates { grid-template-columns: 1fr; }
+  .home-updates h2 { justify-content: center; padding: 14px; }
+  .home-icons li { width: 50%; margin-bottom: 24px; }
+  .home-cards-inner { grid-template-columns: 1fr; }
+  .card-list { padding-left: 20px; }
+  .home-photo-cards > ul { grid-template-columns: 1fr; }
+  .photo-card { grid-template-columns: 130px minmax(0, 1fr); }
+  .photo-card img { width: 130px; height: 100px; }
+  .carousel { --per-view: 1; }
+  .home-stats ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  .home-ranking ul { grid-template-columns: 1fr; }
+}
+
+/* Footer, as on vnit.ac.in, with our credit line */
+.site-footer { background: var(--navy-footer); color: #fff; padding: 20px 16px 0; font-size: 1rem; }
+.footer-inner { max-width: 1110px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 0.5fr 0.8fr; gap: 20px; }
+.site-footer h2 { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 0 0 20px; text-transform: uppercase; }
+.site-footer p { margin: 0 0 18px; }
+.site-footer ul { list-style: none; margin: 0; padding: 0 0 0 10px; }
+.site-footer li { margin: 0 0 15px; }
+.site-footer a { color: #fff; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.footer-logos { display: grid; grid-template-columns: repeat(3, 92px); gap: 2px; padding: 0 !important; }
+.footer-logos li { margin: 0; background: #fff; }
+.footer-logos img { display: block; width: 92px; height: 44px; object-fit: contain; }
+.footer-copyright { margin: 10px -16px 0 !important; padding: 18px 16px; border-top: 1px solid #4a6275; text-align: center; font-size: 0.95rem; }
+.site-footer .footer-credit { margin: 0 -16px !important; padding: 0 16px 18px; text-align: center; color: #c9d6e8; font-size: 0.85rem; }
+@media (max-width: 899px) {
+  .footer-inner { grid-template-columns: 1fr; }
+}
+
 .people { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .people li { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font-size: 0.93rem; }
 .people strong { color: var(--navy); }
@@ -188,7 +364,6 @@ a[href^="tel:"] { white-space: nowrap; }
 .submenu ul, .side-menu ul ul { list-style: none; margin: 0; padding: 0 0 4px 12px; }
 .submenu .menu-label, .side-menu .menu-label { display: block; padding: 8px 14px 4px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .submenu ul a { padding: 6px 14px; font-size: 0.9rem; }
-.submenu { min-width: 300px; }
 .side-menu .menu-label { padding: 8px 8px 2px; }
 .page-layout.single { grid-template-columns: minmax(0, 1fr); }
 .page-layout.single .content { max-width: 960px; }
@@ -196,7 +371,7 @@ a[href^="tel:"] { white-space: nowrap; }
 .pictures-note { background: var(--wash); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: var(--radius); }
 .content h2 { font-size: 1.25rem; }
 .content h3 { font-size: 1.08rem; }
-.content h4 { font-size: 1rem; margin: 16px 0 6px; color: var(--navy-2); }
+.content h4 { font-size: 1rem; margin: 16px 0 6px; color: var(--navy); }
 .content ul, .content ol { padding-left: 22px; margin: 0 0 14px; }
 .content li { margin: 3px 0; }
 .content blockquote { margin: 0 0 14px; padding: 8px 14px; border-left: 3px solid var(--line); color: var(--muted); }

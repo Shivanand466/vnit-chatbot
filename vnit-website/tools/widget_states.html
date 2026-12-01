@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assistant panel states (test page)</title>
+<!--
+  A test page for the VNIT Assistant's panel controls: open this file in a browser
+  (it loads the widget straight from ../assets/) and use the buttons to put the
+  panel in each state, ask a question, or press Esc, then check what it looks
+  like. ?api=http://127.0.0.1:8010/ask points it at a chatbot server; without
+  it the widget looks for one on port 8000. Not part of the site.
+-->
+<link rel="stylesheet" href="../assets/css/vnit-assistant.css">
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; margin: 24px; color: #1d2733; }
+  .drive { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .drive button { font: inherit; padding: 6px 12px; cursor: pointer; }
+  #state { font-family: Consolas, monospace; background: #f4f6f9; padding: 8px 10px; }
+</style>
+</head>
+<body data-section="hostel">
+<h1>Assistant panel states</h1>
+<p>Each button below clicks the widget's own control, so this tests the real thing.</p>
+<div class="drive">
+  <button type="button" data-do="open">Open</button>
+  <button type="button" data-do="min">Minimise</button>
+  <button type="button" data-do="bar">Restore from bar</button>
+  <button type="button" data-do="max">Maximise / restore size</button>
+  <button type="button" data-do="close">Close</button>
+  <button type="button" data-do="esc">Press Esc</button>
+  <button type="button" data-do="ask">Ask a demo question</button>
+  <button type="button" data-do="ask-min">Ask, then minimise at once</button>
+</div>
+<p id="state">state: (not read yet)</p>
+<script>
+  var api = new URLSearchParams(location.search).get("api");
+  if (api) window.VNIT_ASSISTANT_API = api;
+</script>
+<script src="../assets/js/vnit-assistant.js"></script>
+<script>
+  // Which state the widget is in, read from what is on screen (not from its code).
+  function readState() {
+    var panel = document.querySelector(".va-panel"), bar = document.querySelector(".va-minbar");
+    var s = !panel.hidden ? (panel.classList.contains("va-max") ? "maximised" : "normal")
+          : (!bar.hidden ? "minimised" + (bar.classList.contains("va-new") ? " (new answer)" : "") : "closed");
+    document.getElementById("state").textContent = "state: " + s;
+    return s;
+  }
+  function ask() {
+    document.querySelector(".va-input").value = "When do classes start for first year B.Tech students in Winter 2026?";
+    document.querySelector(".va-form").requestSubmit();
+  }
+  var actions = {
+    open: function () { document.querySelector(".va-launcher").click(); },
+    min: function () { document.querySelector(".va-min-button").click(); },
+    bar: function () { document.querySelector(".va-minbar").click(); },
+    max: function () { document.querySelector(".va-max-button").click(); },
+    close: function () { document.querySelector(".va-close-button").click(); },
+    esc: function () { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); },
+    ask: ask,
+    "ask-min": function () { ask(); document.querySelector(".va-min-button").click(); }
+  };
+  document.querySelectorAll("[data-do]").forEach(function (b) {
+    b.addEventListener("click", function () { actions[b.getAttribute("data-do")](); setTimeout(readState, 50); });
+  });
+  setInterval(readState, 1000);
+</script>
+</body>
+</html>

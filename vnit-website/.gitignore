@@ -16,3 +16,7 @@ crawl/html/
 content/pages/
 crawl/*.log
 crawl/*.err
+# Stylesheets of the official home page, fetched by tools/fetch_home.py for study only
+crawl/home-css/
+# Screenshots in checks/ subfolders (reference, compare, final, r12): made by tools/shot.py, not committed
+checks/**/*.png

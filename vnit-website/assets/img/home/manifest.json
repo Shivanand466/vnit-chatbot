@@ -1,0 +1,481 @@
+{
+ "fetched": "2026-12-01",
+ "images": [
+  {
+   "file": "cropped-cropped-logo-7.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/12/cropped-cropped-logo-7.png",
+   "alt": "VNIT Nagpur",
+   "width": 1200,
+   "height": 200,
+   "bytes": 140051,
+   "where": "header logo"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-29-at-8.11.32-PM.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-29-at-8.11.32-PM.jpeg",
+   "alt": "",
+   "width": 1132,
+   "height": 1600,
+   "bytes": 240010,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-29-at-8.11.33-PM.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-29-at-8.11.33-PM.jpeg",
+   "alt": "",
+   "width": 1132,
+   "height": 1600,
+   "bytes": 301444,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-29-at-8.11.33-PM-1.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-29-at-8.11.33-PM-1.jpeg",
+   "alt": "",
+   "width": 1132,
+   "height": 1600,
+   "bytes": 232864,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-29-at-8.11.33-PM-2.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-29-at-8.11.33-PM-2.jpeg",
+   "alt": "",
+   "width": 1132,
+   "height": 1600,
+   "bytes": 283927,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-26-at-5.47.48-PM.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-26-at-5.47.48-PM.jpeg",
+   "alt": "",
+   "width": 1024,
+   "height": 576,
+   "bytes": 40306,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-26-at-5.47.49-PM-1.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-26-at-5.47.49-PM-1.jpeg",
+   "alt": "",
+   "width": 1600,
+   "height": 1600,
+   "bytes": 589155,
+   "where": "slider"
+  },
+  {
+   "file": "VNIT_Global_Alumni_Meet_Horizontal_Collage.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/VNIT_Global_Alumni_Meet_Horizontal_Collage.jpg",
+   "alt": "",
+   "width": 1552,
+   "height": 1075,
+   "bytes": 544425,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-11-04-at-6.29.33-PM.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-04-at-6.29.33-PM.jpeg",
+   "alt": "",
+   "width": 1600,
+   "height": 1600,
+   "bytes": 589805,
+   "where": "slider"
+  },
+  {
+   "file": "news_Group-Photo-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/news_Group-Photo-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1028,
+   "bytes": 238123,
+   "where": "slider"
+  },
+  {
+   "file": "news_Participants-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/news_Participants-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1280,
+   "bytes": 323357,
+   "where": "slider"
+  },
+  {
+   "file": "1000538939.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/1000538939.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1884,
+   "bytes": 641413,
+   "where": "slider"
+  },
+  {
+   "file": "1000538914.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/11/1000538914.jpg",
+   "alt": "",
+   "width": 1600,
+   "height": 900,
+   "bytes": 283202,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-10-31-at-5.37.28-PM.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-31-at-5.37.28-PM.jpeg",
+   "alt": "",
+   "width": 1536,
+   "height": 1536,
+   "bytes": 252338,
+   "where": "slider"
+  },
+  {
+   "file": "WhatsApp-Image-2026-10-31-at-6.17.09-PM.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-31-at-6.17.09-PM.jpeg",
+   "alt": "",
+   "width": 1512,
+   "height": 1008,
+   "bytes": 137408,
+   "where": "slider"
+  },
+  {
+   "file": "DSC00361-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/09/DSC00361-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1280,
+   "bytes": 404332,
+   "where": "slider"
+  },
+  {
+   "file": "DSC09826-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/09/DSC09826-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1280,
+   "bytes": 381646,
+   "where": "slider"
+  },
+  {
+   "file": "DSC09127-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/09/DSC09127-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1280,
+   "bytes": 317126,
+   "where": "slider"
+  },
+  {
+   "file": "DSC02168-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/09/DSC02168-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1280,
+   "bytes": 447196,
+   "where": "slider"
+  },
+  {
+   "file": "DSC08996-copy-scaled.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/09/DSC08996-copy-scaled.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 1351,
+   "bytes": 381733,
+   "where": "slider"
+  },
+  {
+   "file": "new.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2019/01/new.png",
+   "alt": "",
+   "width": 38,
+   "height": 23,
+   "bytes": 1339,
+   "where": "news and updates"
+  },
+  {
+   "file": "VNIT-Main-r6ibyk7doaue4ekr9xy0k0cnr0e9mqo21yerp0meww.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/elementor/thumbs/VNIT-Main-r6ibyk7doaue4ekr9xy0k0cnr0e9mqo21yerp0meww.jpg",
+   "alt": "VNIT Main",
+   "width": 1600,
+   "height": 640,
+   "bytes": 148926,
+   "where": "news and events cards"
+  },
+  {
+   "file": "banner-rixyp3i12tt9z2lsek45y38apatqo0ol9ihqv3al8g.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/elementor/thumbs/banner-rixyp3i12tt9z2lsek45y38apatqo0ol9ihqv3al8g.jpg",
+   "alt": "banner",
+   "width": 1600,
+   "height": 640,
+   "bytes": 162829,
+   "where": "news and events cards"
+  },
+  {
+   "file": "WhatsApp-Image-2024-08-28-at-6.23.25-PM-1.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/08/WhatsApp-Image-2024-08-28-at-6.23.25-PM-1.jpeg",
+   "alt": "",
+   "width": 1280,
+   "height": 856,
+   "bytes": 151826,
+   "where": "photo cards"
+  },
+  {
+   "file": "8-1-1536x1024.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/09/8-1-1536x1024.jpg",
+   "alt": "",
+   "width": 1536,
+   "height": 1024,
+   "bytes": 203842,
+   "where": "photo cards"
+  },
+  {
+   "file": "Tenders.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2023/04/Tenders.jpg",
+   "alt": "",
+   "width": 800,
+   "height": 533,
+   "bytes": 132041,
+   "where": "photo cards"
+  },
+  {
+   "file": "Pragati-Maidan-Delhi.jpeg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/09/Pragati-Maidan-Delhi.jpeg",
+   "alt": "",
+   "width": 1280,
+   "height": 720,
+   "bytes": 169335,
+   "where": "photo cards"
+  },
+  {
+   "file": "OUTREACH.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2023/07/OUTREACH.jpg",
+   "alt": "",
+   "width": 500,
+   "height": 333,
+   "bytes": 150993,
+   "where": "photo cards"
+  },
+  {
+   "file": "p1893419-min-1-2048x894-1-1536x671.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2026/02/p1893419-min-1-2048x894-1-1536x671.jpg",
+   "alt": "",
+   "width": 1536,
+   "height": 671,
+   "bytes": 161017,
+   "where": "photo cards"
+  },
+  {
+   "file": "RVR-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/04/RVR-768x485.png",
+   "alt": "RVR",
+   "width": 768,
+   "height": 485,
+   "bytes": 123991,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Green-and-White-Professional-Employee-ID-Card-4-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/04/Green-and-White-Professional-Employee-ID-Card-4-768x485.png",
+   "alt": "Green and White Professional Employee ID Card (4)",
+   "width": 768,
+   "height": 485,
+   "bytes": 129134,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Green-and-White-Professional-Employee-ID-Card-3-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/04/Green-and-White-Professional-Employee-ID-Card-3-768x485.png",
+   "alt": "Green and White Professional Employee ID Card (3)",
+   "width": 768,
+   "height": 485,
+   "bytes": 119085,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Green-and-White-Professional-Employee-ID-Card-1-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/03/Green-and-White-Professional-Employee-ID-Card-1-768x485.png",
+   "alt": "Green and White Professional Employee ID Card (1)",
+   "width": 768,
+   "height": 485,
+   "bytes": 128140,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Sonawane-Sir-Book-V1.0-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/03/Sonawane-Sir-Book-V1.0-768x485.png",
+   "alt": "Sonawane Sir Book V1.0",
+   "width": 768,
+   "height": 485,
+   "bytes": 130668,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Amrut-Agasti-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/03/Amrut-Agasti-768x485.png",
+   "alt": "Amrut Agasti",
+   "width": 768,
+   "height": 485,
+   "bytes": 127385,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Professional-Employee-ID-Card-7-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/02/Professional-Employee-ID-Card-7-768x485.png",
+   "alt": "Dr. Narendrababu",
+   "width": 768,
+   "height": 485,
+   "bytes": 125811,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Professional-Employee-ID-Card-6-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/02/Professional-Employee-ID-Card-6-768x485.png",
+   "alt": "DR ARVIND KUMAR",
+   "width": 768,
+   "height": 485,
+   "bytes": 133559,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "Professional-Employee-ID-Card-5-768x485.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/02/Professional-Employee-ID-Card-5-768x485.png",
+   "alt": "dr susanta",
+   "width": 768,
+   "height": 485,
+   "bytes": 123967,
+   "where": "congratulations carousel"
+  },
+  {
+   "file": "3.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/03/3.jpg",
+   "alt": "",
+   "width": 373,
+   "height": 122,
+   "bytes": 12244,
+   "where": "ranking"
+  },
+  {
+   "file": "2-2.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2023/04/2-2.jpg",
+   "alt": "",
+   "width": 280,
+   "height": 105,
+   "bytes": 6587,
+   "where": "ranking"
+  },
+  {
+   "file": "the-world-university-ranking.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/05/the-world-university-ranking.png",
+   "alt": "",
+   "width": 340,
+   "height": 129,
+   "bytes": 31919,
+   "where": "ranking"
+  },
+  {
+   "file": "dii.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/01/dii.png",
+   "alt": "",
+   "width": 590,
+   "height": 281,
+   "bytes": 29653,
+   "where": "footer logo row"
+  },
+  {
+   "file": "moe.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/01/moe.png",
+   "alt": "",
+   "width": 590,
+   "height": 281,
+   "bytes": 32122,
+   "where": "footer logo row"
+  },
+  {
+   "file": "digilocker_nad.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/01/digilocker_nad.png",
+   "alt": "",
+   "width": 590,
+   "height": 281,
+   "bytes": 22782,
+   "where": "footer logo row"
+  },
+  {
+   "file": "fit_india.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/01/fit_india.png",
+   "alt": "",
+   "width": 590,
+   "height": 281,
+   "bytes": 14361,
+   "where": "footer logo row"
+  },
+  {
+   "file": "swach_bharath.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/01/swach_bharath.png",
+   "alt": "",
+   "width": 590,
+   "height": 281,
+   "bytes": 60463,
+   "where": "footer logo row"
+  },
+  {
+   "file": "mii.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2024/01/mii.png",
+   "alt": "",
+   "width": 590,
+   "height": 281,
+   "bytes": 155664,
+   "where": "footer logo row"
+  },
+  {
+   "file": "apps-bg-scaled-1.jpg",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2023/04/apps-bg-scaled-1.jpg",
+   "alt": "",
+   "width": 1920,
+   "height": 960,
+   "bytes": 157220,
+   "where": "photo cards background"
+  },
+  {
+   "file": "backgorund4.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2023/04/backgorund4.png",
+   "alt": "",
+   "width": 1920,
+   "height": 818,
+   "bytes": 104904,
+   "where": "stats background"
+  },
+  {
+   "file": "vnit-emblem.png",
+   "source_url": "https://vnit.ac.in/wp-content/uploads/2025/12/cropped-cropped-logo-7.png",
+   "alt": "VNIT Nagpur",
+   "width": 163,
+   "height": 200,
+   "bytes": 56759,
+   "where": "header emblem (cropped from the official logo)"
+  }
+ ],
+ "skipped": [
+  {
+   "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz...",
+   "reason": "inline arrow icon (data URI); our slider draws its own arrows"
+  },
+  {
+   "url": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD...",
+   "reason": "inline arrow icon (data URI); our slider draws its own arrows"
+  },
+  {
+   "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz...",
+   "reason": "inline arrow icon (data URI); our slider draws its own arrows"
+  },
+  {
+   "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz...",
+   "reason": "inline arrow icon (data URI); our slider draws its own arrows"
+  },
+  {
+   "url": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD...",
+   "reason": "inline arrow icon (data URI); our slider draws its own arrows"
+  },
+  {
+   "url": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD...",
+   "reason": "inline arrow icon (data URI); our slider draws its own arrows"
+  }
+ ]
+}

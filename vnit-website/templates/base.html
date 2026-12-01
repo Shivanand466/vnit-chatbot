@@ -9,13 +9,16 @@
 <link rel="stylesheet" href="${root}assets/css/vnit-assistant.css">
 </head>
 <body data-section="$section" data-root="$root">
-<a class="skip-link" href="#main">Skip to content</a>
 <div class="demo-banner" role="note">Student project demo (VNIT Assistant). This is not the official VNIT website. Official site: <a href="https://vnit.ac.in" target="_blank" rel="noopener">vnit.ac.in</a></div>
-<div class="emergency-bar">$emergency</div>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="wordmark" href="${root}index.html">$logo<span class="wordmark-text"><span class="wordmark-name">Visvesvaraya National Institute of Technology, Nagpur</span><span class="wordmark-hindi" lang="hi">$hindi_name</span></span></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
+    <div class="header-side" aria-hidden="true"></div>
+    <a class="wordmark" href="${root}index.html"><img src="${root}assets/img/home/vnit-emblem.png" alt="VNIT Nagpur" width="82" height="100"><span class="wordmark-text"><span class="wordmark-hindi" lang="hi">$hindi_name</span><span class="wordmark-name">Visvesvaraya National Institute of Technology, Nagpur, India</span><span class="wordmark-tag">An Institute of National Importance</span></span></a>
+    <div class="header-social">
+$social
+    </div>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
   <nav class="main-nav" aria-label="Main menu">
     <ul class="menu" id="main-menu">
@@ -23,6 +26,7 @@ $menu
     </ul>
   </nav>
 </header>
+<div class="ticker" role="region" aria-label="Announcements"><div class="ticker-track">$ticker</div></div>
 <main id="main" tabindex="-1">
 $main
 </main>
@@ -30,6 +34,7 @@ $main
   <div class="footer-inner">
 $footer
   </div>
+  <p class="footer-copyright">$copyright</p>
   <p class="footer-credit">Final-year project by Avinav, Nikhil, Shivanand and Vaibhav. Content copied from vnit.ac.in on the dates shown.</p>
 </footer>
 <script src="${root}assets/js/site.js"></script>
